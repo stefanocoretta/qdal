@@ -1,0 +1,56 @@
+# Multilevel/mixed-effects regression
+
+Regression models assume that each observation in the data is independent.
+However, most linguistic data contains observations that belong to **clusters**.
+A typical scenario that creates clusters of data are so-called repeated-measures designs, where the outcome of interest is measured/observed multiple times within the same participant, item, stimuli list, etc.
+Observations from the same participant/item/etc.
+are not independent from each other, because they belong to the same participant/item/etc.
+Regression models must account for such dependence, or in other words must account for these clusters of observations in the data.
+Variables that form clusters are known, among other terms, as **grouping variables**.
+Common grouping variables are participants and items, but also schools, regions and other variables can act as grouping variables.
+
+When fitting regression models, it is important to specify grouping variables.
+Not doing so, will lead to potentially overconfident posterior distributions, due to the fact that while observations from the same cluster convey similar information, the model treats them as independent.
+Regression models that account for grouping variables are called **multilevel, mixed-effect or hierarchical regression models**.
+In linguistics and language research they are mostly known as mixed-effects models, while in Bayesian statistics it is more common to see the term multilevel or hierarchical.
+Note that these terms all refer to the same thing: regression models with grouping variables.
+
+We will start small, by fitting a regression model of reaction times with participant as a grouping variable.
+Grouping variables can be applied to any model coefficient: the simplest multilevel model is a model with a grouping variable applied to the model's intercept.
+Participants are a typical case: different participants have different RT baseline values.
+Some participants are slower and some are faster than average.
+A multilevel model can account for participant-specific intercepts by estimating participant-specific adjustments to the average intercept.
+The average intercept is known as the **constant or fixed intercept**, while the participant-specific intercepts are the **varying or random intercepts**.
+
+Let us first revisit the formula of a log-normal regression model of RTs with phonemic Levenshtein distance as a predictor.
+
+$$
+\begin{aligned}
+RT_i & \sim LogNormal(\mu_i, \sigma)\\
+\mu_i & = \beta_0 + \beta_1 \cdot l_i\\
+\end{aligned}
+$$
+
+$\beta_0$ is the model intercept and $beta_1$ the effect of Levenshtein distance $l$.
+This model estimates a constant intercept and a constant effect of distance.
+It doesn't know anything about clusters in the data (i.e. observations coming from the same participant).
+We can fix this by allowing the model to estimate by-participant varying intercepts.
+Let $i$ denote observation $i$ and $j$ denote participant $j$.
+
+$$
+\begin{aligned}
+RT_{ij} & \sim LogNormal(\mu_{ij}, \sigma)\\
+\mu_{ij} & = \beta_0 + u_{0_{j}} + \beta_1 \cdot l_i\\
+\end{aligned}
+$$
+
+The new term $u_{0_{j}}$ represents the participant-specific adjustments to the intercept $\beta_0$.
+Slower participants (i.e. participants with longer RTs on average) will have positive $u_{0_{j}}$ values, while faster participants (i.e. participants with shorter RTs) will have negative $u_{0_{j}}$ values.
+So in sum $u_{0_{j}}$ "adjusts" the constant intercept $\beta_0$ depending on the specific participant.
+
+However, multilevel models don't simply estimate $u_{0_{j}}$ (i.e. don't simply estimate the participant-specific adjustments).
+Rather, they assume that the by-participant adjustments are values sampled by a distribution of its own.
+This is where the "multilevel" label comes from: not only we model a population of observations but we also model a population of clusters, within which observations are generated.
+There are two levels: the observations level and the clusters level.
+Here, the clusters are the participants.
+Our data contains observations from a sample of the population of participants.
