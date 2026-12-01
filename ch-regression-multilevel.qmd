@@ -1,6 +1,6 @@
 # Multilevel/mixed-effects regression
 
-Regression models assume that each observation in the data is independent.
+Regression models often assume that observations are conditionally independent, given the predictors and model parameters.
 However, most linguistic data contains observations that belong to **clusters**.
 A typical scenario that creates clusters of data are so-called repeated-measures designs, where the outcome of interest is measured/observed multiple times within the same participant, item, stimuli list, etc.
 Observations from the same participant/item/etc.
@@ -10,7 +10,7 @@ Variables that form clusters are known, among other terms, as **grouping variabl
 Common grouping variables are participants and items, but also schools, regions and other variables can act as grouping variables.
 
 When fitting regression models, it is important to specify grouping variables.
-Not doing so, will lead to potentially overconfident posterior distributions, due to the fact that while observations from the same cluster convey similar information, the model treats them as independent.
+Not doing so, can lead to potentially overconfident posterior distributions, due to the fact that while observations from the same cluster convey similar information, the model treats them as independent.
 Regression models that account for grouping variables are called **multilevel, mixed-effect or hierarchical regression models**.
 In linguistics and language research they are mostly known as mixed-effects models, while in Bayesian statistics it is more common to see the term multilevel or hierarchical.
 Note that these terms all refer to the same thing: regression models with grouping variables.
@@ -18,10 +18,56 @@ Note that these terms all refer to the same thing: regression models with groupi
 We will start small, by fitting a regression model of reaction times with participant as a grouping variable.
 Grouping variables can be applied to any model coefficient: the simplest multilevel model is a model with a grouping variable applied to the model's intercept.
 Participants are a typical case: different participants have different RT baseline values.
+We can observe this in the RTs data from @tucker2019.
+Let's attach the tidyverse packages, set the light theme for plots and read the data.
+We also filter RTs like we did in @sec-regression-lognorm to exclude 34 ms which we believe is an error.
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+theme_set(theme_light())
+
+```
+
+```{r}
+#| label: mald
+#| message: false
+
+mald <- readRDS("data/tucker2019/mald_1_1.rds")
+
+mald_filt <- mald |> 
+  filter(RT > 34)
+
+```
+
+@fig-mald-part shows the RTs of a sample of 9 participants from the MALD data (the column `Subject` contains the participants IDs).
+For each participant, the blue circle represents the participant's median RT.
+The horizontal red line marks the median RT of the entire data set.
 Some participants are slower and some are faster than average.
+
+```{r}
+#| label: fig-mald-part
+#| fig-cap: "Reaction times of 9 participants. The blue circles are the participant medians and the red line is the overall median."
+#| code-fold: true
+
+set.seed(335)
+parts <- sample(unique(mald_filt$Subject), 9)
+
+mald_filt |> 
+  filter(Subject %in% parts) |> 
+  ggplot(aes(reorder(Subject, RT), RT)) +
+  geom_hline(yintercept = median(mald_filt$RT), colour = "red") +
+  geom_jitter(alpha = 0.2, width = 0.1) +
+  stat_summary(geom = "point", fun = median, colour = "orange", size = 4) +
+  labs(
+    x = "Participants", y = "RT (ms)"
+  )
+```
+
 A multilevel model can account for participant-specific intercepts by estimating participant-specific adjustments to the average intercept.
 The average intercept is known as the **constant or fixed intercept**, while the participant-specific intercepts are the **varying or random intercepts**.
-
 Let us first revisit the formula of a log-normal regression model of RTs with phonemic Levenshtein distance as a predictor.
 
 $$
@@ -32,15 +78,16 @@ RT_i & \sim LogNormal(\mu_i, \sigma)\\
 $$
 
 $\beta_0$ is the model intercept and $beta_1$ the effect of Levenshtein distance $l$.
+Remember that a lognormal model estimates parameters on the log scale (here, the log-RT scale).
 This model estimates a constant intercept and a constant effect of distance.
 It doesn't know anything about clusters in the data (i.e. observations coming from the same participant).
 We can fix this by allowing the model to estimate by-participant varying intercepts.
-Let $i$ denote observation $i$ and $j$ denote participant $j$.
+Let $i$ denote observation $i$ and $j$ denote the participant of observation $i$.
 
 $$
 \begin{aligned}
-RT_{ij} & \sim LogNormal(\mu_{ij}, \sigma)\\
-\mu_{ij} & = \beta_0 + u_{0_{j}} + \beta_1 \cdot l_i\\
+RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+\mu_{i} & = \beta_0 + u_{0_{j}} + \beta_1 \cdot l_i\\
 \end{aligned}
 $$
 
@@ -54,3 +101,63 @@ This is where the "multilevel" label comes from: not only we model a population 
 There are two levels: the observations level and the clusters level.
 Here, the clusters are the participants.
 Our data contains observations from a sample of the population of participants.
+
+But what does it mean to model a population of clusters?
+It means that we assume that the participant-specific adjustments to the intercept are themselves generated by a common probability distribution.
+In other words, rather than estimating each participant's adjustment independently, we assume that these adjustments are sampled from a distribution:
+
+$$
+u_{0_j} \sim Gaussian(0, \tau_0)
+$$
+
+This distribution is a Gaussian distribution with a mean of zero and a standard deviation of $\tau_0$.
+The mean is fixed to zero because the participant-specific adjustments represent deviations from the overall intercept $\beta_0$.
+The standard deviation $\tau_0$, on the other hand, is estimated by the model.
+It tells us how much participants vary in their baseline reaction times.
+This means that the model estimates not only the overall intercept $\beta_0$, but also the extent to which participants differ from this overall intercept.
+Participants with positive adjustments have higher-than-average intercepts, while participants with negative adjustments have lower-than-average intercepts.
+
+In sum, this is the ful model formula:
+
+$$
+\begin{aligned}
+RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+\mu_{i} & = \beta_0 + u_{0_{j}} + \beta_1 \cdot l_i\\
+u_{0_j} & \sim Gaussian(0, \tau_0)
+\end{aligned}
+$$
+
+To fit by-participant varying intercepts, we use the special syntax `(1 | Subject)`.
+The `1` simply stands for "intercept" and `Subject` to the left of the vertical bar `|` indicates the grouping variable (i.e. participants).
+In the following model, we estimate the effect of phonemic Levenshtein distance on RTs and by-partipant varying intercepts.
+
+```{r}
+#| label: rt-ml
+#| message: false
+
+library(brms)
+
+rt_ml <- brm(
+  RT ~ PhonLev + (1 | Subject),
+  family = lognormal,
+  data = mald_filt,
+  cores = 4,
+  seed = 6726,
+  file = "cache/ch-regression-multilevel-rt_ml"
+)
+```
+
+Let's inspect the model summary.
+
+```{r}
+#| label: rt-ml-summary
+
+summary(rt_ml, prob = 0.8)
+
+```
+
+Since we fitted a multilevel model by including by-participant varying intercepts, the model summary now has an extra `Multilevel hyperparameters` section.
+The section informs us that the grouping variable is `~Subject` and that there are 50 "levels" (`(Number of levels: 50)`, i.e. 50 participants).
+Below that, there is a summary table with the familiar columns `Estimate`, `Est.Error`, lower and upper CrI limits (here, 80% CrI), $\hat{R}$, bulk and tail ESS.
+The summary table has only one row, for the parameter `sd(Intercept)`.
+This is our $\tau_0$ from the formula above, namely the standard deviation of the by-participant intercept adjustments $u_{0_j} \sim Gaussian(0, \tau_0)$.
