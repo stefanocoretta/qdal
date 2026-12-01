@@ -127,6 +127,8 @@ u_{0_j} & \sim Gaussian(0, \tau_0)
 \end{aligned}
 $$
 
+In other words, we will estimate four parameters: $\beta_0$, $\beta_1$, $\tau_0$ and $\sigma$.
+
 To fit by-participant varying intercepts, we use the special syntax `(1 | Subject)`.
 The `1` simply stands for "intercept" and `Subject` to the left of the vertical bar `|` indicates the grouping variable (i.e. participants).
 In the following model, we estimate the effect of phonemic Levenshtein distance on RTs and by-partipant varying intercepts.
@@ -160,4 +162,95 @@ Since we fitted a multilevel model by including by-participant varying intercept
 The section informs us that the grouping variable is `~Subject` and that there are 50 "levels" (`(Number of levels: 50)`, i.e. 50 participants).
 Below that, there is a summary table with the familiar columns `Estimate`, `Est.Error`, lower and upper CrI limits (here, 80% CrI), $\hat{R}$, bulk and tail ESS.
 The summary table has only one row, for the parameter `sd(Intercept)`.
-This is our $\tau_0$ from the formula above, namely the standard deviation of the by-participant intercept adjustments $u_{0_j} \sim Gaussian(0, \tau_0)$.
+This is our $\tau_0$ from the formula above, namely the standard deviation (`sd(...)`) of the by-participant intercept (`Intercept`) adjustments $u_{0_j} \sim Gaussian(0, \tau_0)$.
+Like with all parameters in a Bayesian regression model, the model returns posterior draws for $\tau_0$.
+We can thus summarise and plot the posterior distribution of `sd(Intercept)` as usual.
+The posterior draws of `sd(Intercept)` are in the `sd_Subject__Intercept` column of the draws tibble.
+
+```{r}
+#| label: rt-ml-draws
+
+rt_ml_draws <- as_draws_df(rt_ml)
+
+mean(rt_ml_draws$sd_Subject__Intercept) |> round(2)
+sd(rt_ml_draws$sd_Subject__Intercept) |> round(2)
+
+```
+
+The mean and SD of `sd_Subject__Intercept` match the `Estimate` and `Est.Error` values in the multilevel hyperparameters section of the model summary, as expected.
+@fig-sd-int shows the density of the posterior draws of `sd_Subject__Intercept` ($\tau_0$).
+
+```{r}
+#| label: fig-sd-int
+#| fig-cap: "Posterior density of the standard deviation of the by-participant intercept adjustments."
+#| warming: false
+
+# Attach tidybayes for stat_halfeye()
+library(tidybayes)
+
+rt_ml_draws |> 
+  ggplot(aes(sd_Subject__Intercept)) +
+  stat_halfeye()
+
+```
+
+The 80% CrI of the posterior of $\tau_0$ is \[0.1, 0.13\] log ms. We can say that at 80% probability, given the model and data, the standard deviation of the by-speaker adjustments to the intercept is between 0.1 and 0.13 log ms.
+
+If you look at all the columns of `rt_ml_draws` you will notice several columns named `r_Subject[..., Intercept]`.
+The model not only estimates $\tau_0$, but also the participant-specific adjustment for each participant in the data (i.e. $u_{0_j}$).
+As with the other model parameters, we get 4000 posterior draws for each of the `r_Subject` columns.
+We can plot the density of these posterior draws as well.
+First, we need to pivot the data.
+tidybayes comes with a convenience function `spread_draws()`.
+This function takes the model as the first argument, plus an expression.
+The expression `r_Subject[Subject,coef]` (note no quotes) selects all `r_Subject[... , ...]` columns and output the values of the first `...` (the participants' IDs) to a column called `Subject` and the values of the second `...` (here `Intercept`) to a column called `coef`.
+The column `r_Subject` will hold the posterior draws themselves.
+
+```{r}
+#| label: rt-r-draws
+
+rt_r_draws <- rt_ml |> 
+  spread_draws(r_Subject[Subject,coef])
+  
+rt_r_draws
+```
+
+```{r}
+rt_r_draws |> 
+  mutate(
+    Subject = as.factor(Subject)
+  ) |> 
+  ggplot(aes(r_Subject, Subject)) +
+  stat_halfeye()
+```
+
+```{r}
+rt_r_draws |> 
+  mutate(
+    Subject = as.factor(Subject)
+  ) |> 
+  ggplot(aes(r_Subject, reorder(Subject, r_Subject))) +
+  geom_vline(xintercept = 0) +
+  stat_halfeye()
+```
+
+```{r}
+rt_r_draws <- rt_ml |> 
+  spread_draws(b_Intercept, r_Subject[Subject,coef]) |> 
+  mutate(
+    u_0 = b_Intercept + r_Subject,
+    Subject = as.factor(Subject)
+  )
+```
+
+```{r}
+rt_r_draws |> 
+  ggplot(aes(u_0, reorder(Subject, u_0))) +
+  stat_halfeye()
+```
+
+```{r}
+rt_r_draws |> 
+  ggplot(aes(exp(u_0), reorder(Subject, exp(u_0)))) +
+  stat_halfeye()
+```
