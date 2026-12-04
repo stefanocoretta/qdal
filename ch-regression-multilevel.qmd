@@ -215,7 +215,12 @@ rt_r_draws <- rt_ml |>
 rt_r_draws
 ```
 
+We can plot the densities of the draws for each participant, like in @fig-rt-r
+
 ```{r}
+#| label: fig-rt-r
+#| fig-cap: "Posterior draws of the participant-specific adjustments to the intercept."
+
 rt_r_draws |> 
   mutate(
     Subject = as.factor(Subject)
@@ -224,7 +229,15 @@ rt_r_draws |>
   stat_halfeye()
 ```
 
+It is usual to order the participants by mean value, to form a "forest plot".
+We can use the `reorder()` function, which takes the variable to reorder as the first argument and the variable to reorder by (the mean value of the selected variable for each participant is automatically calculated).
+@fig-rt-r-forest shows the posterior draws of the participant-specific adjustments to the intercept, with participants ordered by mean adjustment.
+Some participants have a negative adjustment, some have a positive adjustment and some are closer to the overall intercept.
+
 ```{r}
+#| label: fig-rt-r-forest
+#| fig-cap: "Posterior draws of the participant-specific adjustments to the intercept."
+
 rt_r_draws |> 
   mutate(
     Subject = as.factor(Subject)
@@ -234,23 +247,40 @@ rt_r_draws |>
   stat_halfeye()
 ```
 
+Importantly, the adjustments for each participant are uncertain, as captured by the distribution of the draws.
+In other words, estimate uncertainty characteristic of Bayesian regression models applies to varying coefficients as well as constant coefficients.
+
+So far we have plotted the participant adjustments ($u_0$), but we can also calculate and plot the participant-specific intercept themselves ($\beta_0 + u_o$).
+We just need to add `b_Intercept` in `spread_draws()` to extract the `b_Intercept` draws so that we can sum `b_Intercept + r_Subject` to obtain the draws of the participant-specific intercepts, which we plot in @fig-rt-r-forest-bu.
+
 ```{r}
+#| label: rt-r-draws-2
+
 rt_r_draws <- rt_ml |> 
   spread_draws(b_Intercept, r_Subject[Subject,coef]) |> 
   mutate(
-    u_0 = b_Intercept + r_Subject,
+    b_u_0 = b_Intercept + r_Subject,
     Subject = as.factor(Subject)
   )
 ```
 
 ```{r}
+#| label: fig-rt-r-forest-bu
+#| fig-cap: "Posterior draws of the participant-specific intercepts."
+#| code-fold: true
+
 rt_r_draws |> 
-  ggplot(aes(u_0, reorder(Subject, u_0))) +
+  ggplot(aes(b_u_0, reorder(Subject, b_u_0))) +
   stat_halfeye()
 ```
 
+The values of the participant-specific intercepts are logged milliseconds.
+We can exponentiate the values to transform them to milliseconds, like in @fig-rt-r-forest-bu-ms.
+
 ```{r}
+#| label: fig-rt-r-forest-bu-ms
+#| fig-cap: "Posterior draws of the participant-specific intercepts in milliseconds."
 rt_r_draws |> 
-  ggplot(aes(exp(u_0), reorder(Subject, exp(u_0)))) +
+  ggplot(aes(exp(b_u_0), reorder(Subject, exp(b_u_0)))) +
   stat_halfeye()
 ```
