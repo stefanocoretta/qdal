@@ -131,7 +131,7 @@ In other words, we will estimate four parameters: $\beta_0$, $\beta_1$, $\tau_0$
 
 To fit by-participant varying intercepts, we use the special syntax `(1 | Subject)`.
 The `1` simply stands for "intercept" and `Subject` to the left of the vertical bar `|` indicates the grouping variable (i.e. participants).
-In the following model, we estimate the effect of phonemic Levenshtein distance on RTs and by-partipant varying intercepts.
+In the following model, we estimate the effect of phonemic Levenshtein distance on RTs and by-participant varying intercepts.
 
 ```{r}
 #| label: rt-ml
@@ -220,6 +220,7 @@ We can plot the densities of the draws for each participant, like in @fig-rt-r
 ```{r}
 #| label: fig-rt-r
 #| fig-cap: "Posterior draws of the participant-specific adjustments to the intercept."
+#| fig-asp: 1.5
 
 rt_r_draws |> 
   mutate(
@@ -237,6 +238,7 @@ Some participants have a negative adjustment, some have a positive adjustment an
 ```{r}
 #| label: fig-rt-r-forest
 #| fig-cap: "Posterior draws of the participant-specific adjustments to the intercept."
+#| fig-asp: 1.5
 
 rt_r_draws |> 
   mutate(
@@ -262,16 +264,23 @@ rt_r_draws <- rt_ml |>
     b_u_0 = b_Intercept + r_Subject,
     Subject = as.factor(Subject)
   )
+
+mean_intercept <- mean(rt_r_draws$b_Intercept)
 ```
 
 ```{r}
 #| label: fig-rt-r-forest-bu
 #| fig-cap: "Posterior draws of the participant-specific intercepts."
 #| code-fold: true
+#| fig-asp: 1.5
 
 rt_r_draws |> 
   ggplot(aes(b_u_0, reorder(Subject, b_u_0))) +
-  stat_halfeye()
+  geom_vline(xintercept = mean_intercept) +
+  stat_halfeye() +
+  labs(
+    x = "RT (log ms)", y = "Participants"
+  )
 ```
 
 The values of the participant-specific intercepts are logged milliseconds.
@@ -280,7 +289,17 @@ We can exponentiate the values to transform them to milliseconds, like in @fig-r
 ```{r}
 #| label: fig-rt-r-forest-bu-ms
 #| fig-cap: "Posterior draws of the participant-specific intercepts in milliseconds."
+#| fig-asp: 1.5
+
+mean_intercept_ms <- mean(exp(rt_r_draws$b_Intercept))
+
 rt_r_draws |> 
   ggplot(aes(exp(b_u_0), reorder(Subject, exp(b_u_0)))) +
-  stat_halfeye()
+  geom_vline(xintercept = mean_intercept_ms) +
+  stat_halfeye() +
+  labs(
+    x = "RT (ms)", y = "Participants"
+  )
 ```
+
+The mean posterior of the constant intercept of RTs is about 750 ms. The draws for the participant-specific intercepts span a range from 550 to 950 ms.

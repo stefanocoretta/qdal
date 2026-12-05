@@ -78,6 +78,9 @@ book:
       - ch-regression-num-num.qmd
       - ch-next.qmd
       - ch-workflow.qmd
+  - part: Further learning
+    chapters:
+      - ch-regression-multilevel.qmd
   - references.qmd
   appendices:
     - app-reg-cheat-sheet.qmd
