@@ -1,0 +1,83 @@
+---
+title: "ch-regression-centring"
+format: html
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+theme_set(theme_light())
+```
+
+```{r}
+#| label: mald
+#| message: false
+
+mald <- readRDS("data/tucker2019/mald_1_1.rds")
+
+mald_filt <- mald |> 
+  filter(RT > 34)
+
+```
+
+```{r}
+mald_filt |> 
+  ggplot(aes(PhonLev)) +
+  geom_density()
+```
+
+```{r}
+mald_filt <- mald_filt |> 
+  mutate(
+    PhonLev_c = PhonLev - mean(PhonLev)
+  )
+
+mald_filt |> 
+  ggplot(aes(PhonLev_c)) +
+  geom_density()
+```
+
+```{r}
+#| label: rt-ml-c
+#| message: false
+
+library(brms)
+
+rt_ml_c <- brm(
+  RT ~ PhonLev_c + (1 | Subject),
+  family = lognormal,
+  data = mald_filt,
+  cores = 4,
+  seed = 6726,
+  file = "cache/ch-regression-multilevel-rt_ml_c"
+)
+```
+
+```{r}
+#| label: rt-c-r-draws-2
+
+rt_r_draws <- rt_ml_c |> 
+  spread_draws(b_Intercept, r_Subject[Subject,coef]) |> 
+  mutate(
+    b_u_0 = b_Intercept + r_Subject,
+    Subject = as.factor(Subject)
+  )
+```
+
+```{r}
+#| label: fig-rt-r-c-forest-bu-ms
+#| fig-cap: "Posterior draws of the participant-specific intercepts in milliseconds."
+#| fig-asp: 1.5
+
+mean_intercept_ms <- mean(exp(rt_r_draws$b_Intercept))
+
+rt_r_draws |> 
+  ggplot(aes(exp(b_u_0), reorder(Subject, exp(b_u_0)))) +
+  geom_vline(xintercept = mean_intercept_ms) +
+  stat_halfeye() +
+  labs(
+    x = "RT (ms)", y = "Participants"
+  )
+```
