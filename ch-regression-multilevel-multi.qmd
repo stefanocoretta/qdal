@@ -1,0 +1,56 @@
+# Multilevel models II
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+theme_set(theme_light())
+```
+
+```{r}
+#| label: saluki
+
+saluki <- read_csv("data/keshev2025/saluki.csv")
+
+saluki_en <- saluki |> 
+  filter(Language == "English")
+```
+
+```{r}
+library(brms)
+
+acc_ml <- brm(
+  Accuracy ~ Agreement * Cue +
+    (1 | i) + (1 | Item),
+  family = bernoulli,
+  data = saluki_en,
+  cores = 4,
+  seed = 2211,
+  file = "cache/ch-regression-multilevel-multi-acc_ml"
+)
+```
+
+```{r}
+#| label: acc-ml-r-draws-2
+
+acc_r_draws <- acc_ml |> 
+  spread_draws(b_Intercept, r_i[i,coef]) |> 
+  mutate(
+    b_u_0 = b_Intercept + r_i,
+    i = as.factor(i)
+  )
+```
+
+```{r}
+#| fig-asp: 1.5
+
+mean_intercept <- mean(plogis(acc_r_draws$b_Intercept))
+
+acc_r_draws |> 
+  ggplot(aes(plogis(b_u_0), reorder(i, plogis(b_u_0)))) +
+  geom_vline(xintercept = mean_intercept) +
+  stat_halfeye() +
+  labs(
+    x = "RT (ms)", y = "Participants"
+  )
+```

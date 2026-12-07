@@ -1,0 +1,63 @@
+---
+title: "Representation distortion contributes to agreement attraction in comprehension"
+author:
+  - Keshev, M.
+  - Cartner, M.
+  - Meltzer-Asscher, A.
+  - Dillon B.
+languages: ["English", "Hebrew"]
+population: ["English", "Israel"]
+year: 2025
+doi: "10.17605/OSF.IO/GDJNE"
+url: "https://osf.io/gdjne"
+abstract: |
+  Sentence comprehension relies on encoding linguistic items in memory and accessing them subsequently to form linguistic dependencies. This makes processing susceptible to memory interference. Interference, such as the distortion of memory representations or access to irrelevant memory items, can lead to misinterpretation or grammatical errors. Over the years, research on agreement attraction has debated whether this hallmark of memory interference reflects limits of the retrieval mechanism, or inaccuracy of the encoded representations that retrieval targets. We present some evidence in favor of representational accounts of memory interference. Our findings include partial evidence for three kinds of representational effects: (a) the ungrammaticality illusion, a pattern by which attraction arises without misleading retrieval cues; (b) number errors rather than noun errors in final interpretation; and (c) mitigation of attraction when additional markers of the subject's number are available, which we label feature updating. Together, the findings seem to suggest that feature distortion in the content of memory representations contributes to attraction effects. We propose that models of memory mechanisms that mediate dependency formation should incorporate malleable representations rather than stable ones.
+---
+
+## Description
+
+The experiment uses a 2 × 2 factorial design manipulating (1) the number of an intervening distractor noun (singular vs plural) and (2) the presence or absence of an additional agreement cue (WithCue vs NoCue).
+For example, in the WithCue condition, participants encounter sentences such as *The apprentice of the chef **works** diligently and were recruited by a top restaurant*, where the distractor noun (*chef/chefs*) varies in number.
+In the NoCue condition, the corresponding sentence begins *The apprentice of the chef **worked** diligently...*.
+The grammatical subject (*apprentice*) remains singular throughout.
+The experiment therefore investigates whether the number of the intervening noun influences agreement attraction, and whether an additional agreement cue modulates this effect.
+The experiment comprises 36 item sets, with four experimental conditions distributed across four Latin-square lists.
+
+## Variables
+
+`i`
+
+: Participant ID.
+
+`Item`
+
+: Stimulus set ID.
+
+`Cue`
+
+: Whether the sentence contains a cue (`withCue`) or not (`noCue`).
+
+`Agreement`
+
+: Whether the verb agrees in number with the subject (`match`) or not (`mismatch`).
+
+`RT`
+
+: Reaction time (ms).
+
+`Accuracy`
+
+: Accuracy (`0` incorrect, `1` correct).
+
+`Language`
+
+: Language of participant (English or Hebrew).
+
+## Preview
+
+```{r}
+#| label: dat
+#| message: false
+dat <- readr::read_csv("data/keshev2025/saluki.csv")
+dat
+```
