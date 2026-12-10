@@ -4,15 +4,16 @@ format: html
 ---
 
 In @sec-regression-multilevel, we modelled reaction times (RTs) as a function of phoneme Levenshtein distance, including varying intercepts by participant.
-The model's intercept therefore represents the estimated RT when the Levenshtein distance is zero.
+The model's intercept therefore represents the estimated logged RT when the Levenshtein distance is zero.
 In some cases, zero for numeric predictors is meaningful (for example, if you are counting hand gestures of infants, a count of zero makes sense, it just means that the infant did not produce any gesture), but in other cases zero does not make sense: a typical example is duration or length, like segment duration.
-A segment, like a vowel, can't be 0 ms long: that would mean there is no vowel!
+A segment, like a vowel, can't be 0 ms long: that would mean there is no vowel.
 Similarly, a Levenshtein distance of zero is not possible when comparing two different words: at least one edit operation (deletion, substitution, or insertion) is required to transform one word into another.
 Consequently, the intercept of the model we fitted in the previous chapter corresponds to a theoretically impossible value of the predictor.
 
 We can resolve this by transforming the Levenshtein distance.
 A common transformation of numeric predictors is **centring**.
 To centre a predictor, we simply subtract the overall mean of the predictor from each value.
+The mean distance in the data is about 7.
 In the following code, we centre `PhonLev` in the new column `PhonLev_c`.
 
 ```{r}
@@ -37,20 +38,56 @@ mald_filt <- mald |>
   )
 ```
 
+Centring makes it so that the transformed variable has a mean of zero.
+This is because we are subtracting the mean from all values, so the original mean value becomes zero in the centred version of the variable.
+Let's take the mean of `PhonLev_c`.
+
 ```{r}
-mald_filt |> 
-  ggplot(aes(PhonLev)) +
-  geom_density()
+#| label: phonlev-c-mean
+
+round(mean(mald_filt$PhonLev_c))
 ```
 
-```{r}
-mald_filt <- mald_filt |> 
+The `round()` function is included because, for technical computational reasons, the mean actually comes out as an *incredibly* small number near 0, rather than 0 precisely.
+But in practice we can consider this incredibly small number near 0 to be 0.
+If you want to know why it is not precisely 0, see [Floating Point Arithmetic](https://docs.python.org/3/tutorial/floatingpoint.html).
 
+Now let's plot both `PhonLev` and `PhonLev_c` to see how they compare.
+
+```{r}
+#| label: fig-phonlev
+#| fig-cap: "Phoneme Levenshtein distance (raw vs centred)."
+#| layout-ncol: 2
+#| code-fold: true
+
+mald_filt |> 
+  ggplot(aes(PhonLev)) +
+  geom_vline(xintercept = mean(mald_filt$PhonLev), colour = "dodgerblue") +
+  geom_density() +
+  geom_rug(alpha = 0.1) +
+  labs(
+    x = "Levenshtein distance"
+  )
 
 mald_filt |> 
   ggplot(aes(PhonLev_c)) +
-  geom_density()
+  geom_vline(xintercept = 0, colour = "dodgerblue") +
+  geom_density() +
+  geom_rug(alpha = 0.1) +
+  labs(
+    x = "Levenshtein distance (centred)"
+  )
 ```
+
+The shape of the density distribution is the same in both plots, but the values on the *x*-axis differ.
+Both plots have a vertical blue line that marks the mean: in the raw distance the mean is about 7 while in the centred version it is zero.
+The position of the vertical blue line relative to the distribution is the same in both plots, only the values on the *x*-axis are different.
+In other words, centring preserves all of the properties of the original variable and any relationship with other variables.
+
+If you include the centred `PhonLev_c` in the model, now the intercept, i.e. the estimated logged RT, will be **when `PhonLev` is at its mean**.
+Why?
+Because they will be the estimates when `PhonLev_c` is 0, which corresponds to the mean `PhonLev` because of the centring transformation.
+Let's fit the model with the centred predictor.
 
 ```{r}
 #| label: rt-ml-c
