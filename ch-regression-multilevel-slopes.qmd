@@ -1,0 +1,62 @@
+# Multilevel models: varying slopes
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+theme_set(theme_light())
+```
+
+```{r}
+#| label: mald
+#| message: false
+
+mald <- readRDS("data/tucker2019/mald_1_1.rds")
+
+mald_filt <- mald |> 
+  filter(RT > 34) |> 
+  mutate(
+    PhonLev_c = PhonLev - mean(PhonLev)
+  )
+
+```
+
+```{r}
+#| label: rt-ml-c
+#| message: false
+
+library(brms)
+
+rt_ml_slope <- brm(
+  RT ~ PhonLev_c + (PhonLev_c | Subject),
+  family = lognormal,
+  data = mald_filt,
+  cores = 4,
+  seed = 6726,
+  file = "cache/ch-regression-multilevel-rt_ml_slope"
+)
+```
+
+```{r}
+rt_subject_draws <- rt_ml_slope |> 
+  spread_draws(b_PhonLev_c, r_Subject[Subject,coef]) |> 
+  mutate(
+    Subject = as.factor(Subject)
+  )
+```
+
+```{r}
+#| fig-asp: 1.5
+
+mean_b <- mean(rt_subject_draws$b_PhonLev_c)
+
+rt_subject_draws |> 
+  filter(coef == "PhonLev_c") |> 
+  ggplot(aes(b_PhonLev_c + r_Subject, reorder(Subject, b_PhonLev_c + r_Subject))) +
+  geom_vline(xintercept = mean_b) +
+  stat_halfeye() +
+  labs(
+    x = "", y = "Participants"
+  )
+```

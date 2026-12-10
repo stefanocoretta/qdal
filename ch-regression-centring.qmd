@@ -3,6 +3,18 @@ title: "ch-regression-centring"
 format: html
 ---
 
+In @sec-regression-multilevel, we modelled reaction times (RTs) as a function of phoneme Levenshtein distance, including varying intercepts by participant.
+The model's intercept therefore represents the estimated RT when the Levenshtein distance is zero.
+In some cases, zero for numeric predictors is meaningful (for example, if you are counting hand gestures of infants, a count of zero makes sense, it just means that the infant did not produce any gesture), but in other cases zero does not make sense: a typical example is duration or length, like segment duration.
+A segment, like a vowel, can't be 0 ms long: that would mean there is no vowel!
+Similarly, a Levenshtein distance of zero is not possible when comparing two different words: at least one edit operation (deletion, substitution, or insertion) is required to transform one word into another.
+Consequently, the intercept of the model we fitted in the previous chapter corresponds to a theoretically impossible value of the predictor.
+
+We can resolve this by transforming the Levenshtein distance.
+A common transformation of numeric predictors is **centring**.
+To centre a predictor, we simply subtract the overall mean of the predictor from each value.
+In the following code, we centre `PhonLev` in the new column `PhonLev_c`.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -18,8 +30,11 @@ theme_set(theme_light())
 mald <- readRDS("data/tucker2019/mald_1_1.rds")
 
 mald_filt <- mald |> 
-  filter(RT > 34)
-
+  filter(RT > 34) |> 
+  mutate(
+    # Centre PhonLev
+    PhonLev_c = PhonLev - mean(PhonLev)
+  )
 ```
 
 ```{r}
@@ -30,9 +45,7 @@ mald_filt |>
 
 ```{r}
 mald_filt <- mald_filt |> 
-  mutate(
-    PhonLev_c = PhonLev - mean(PhonLev)
-  )
+
 
 mald_filt |> 
   ggplot(aes(PhonLev_c)) +

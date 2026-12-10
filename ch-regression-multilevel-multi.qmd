@@ -51,6 +51,29 @@ acc_r_draws |>
   geom_vline(xintercept = mean_intercept) +
   stat_halfeye() +
   labs(
-    x = "RT (ms)", y = "Participants"
+    x = "Accuracy", y = "Participants"
+  )
+```
+
+```{r}
+acc_item_draws <- acc_ml |> 
+  spread_draws(b_Intercept, r_Item[Item,coef]) |> 
+  mutate(
+    b_u_0 = b_Intercept + r_Item,
+    Item = as.factor(Item)
+  )
+```
+
+```{r}
+#| fig-asp: 1.5
+
+mean_intercept <- mean(plogis(acc_r_draws$b_Intercept))
+
+acc_item_draws |> 
+  ggplot(aes(plogis(b_u_0), reorder(Item, plogis(b_u_0)))) +
+  geom_vline(xintercept = mean_intercept) +
+  stat_halfeye() +
+  labs(
+    x = "Accuracy", y = "Items"
   )
 ```

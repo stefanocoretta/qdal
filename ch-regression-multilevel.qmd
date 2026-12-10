@@ -1,4 +1,4 @@
-# Multilevel/mixed-effects regression
+# Multilevel/mixed-effects regression  {#sec-regression-multilevel}
 
 Regression models often assume that observations are conditionally independent, given the predictors and model parameters.
 However, most linguistic data contains observations that belong to **clusters**.
