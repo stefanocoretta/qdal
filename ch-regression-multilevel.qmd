@@ -1,4 +1,4 @@
-# Multilevel/mixed-effects regression  {#sec-regression-multilevel}
+# Multilevel/mixed-effects regression {#sec-regression-multilevel}
 
 Regression models often assume that observations are conditionally independent, given the predictors and model parameters.
 However, most linguistic data contains observations that belong to **clusters**.
@@ -117,7 +117,7 @@ It tells us how much participants vary in their baseline reaction times.
 This means that the model estimates not only the overall intercept $\beta_0$, but also the extent to which participants differ from this overall intercept.
 Participants with positive adjustments have higher-than-average intercepts, while participants with negative adjustments have lower-than-average intercepts.
 
-In sum, this is the ful model formula:
+In sum, this is the full model formula:
 
 $$
 \begin{aligned}
