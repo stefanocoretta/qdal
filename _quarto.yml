@@ -81,6 +81,8 @@ book:
   - part: Further learning
     chapters:
       - ch-regression-multilevel.qmd
+      - ch-regression-centring.qmd
+      - ch-regression-multilevel-multi.qmd
   - references.qmd
   appendices:
     - app-reg-cheat-sheet.qmd

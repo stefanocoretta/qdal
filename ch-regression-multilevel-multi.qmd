@@ -6,9 +6,9 @@ Multiple grouping variables can be included in a multilevel model.
 Another common grouping variable is "item", which normally corresponds to specific stimuli, like words, figures, shapes, sentences, and so on.
 In this chapter, we will see how to include a second varying intercept in a multilevel regression model and how to interpret the output.
 
-## Number agreement attraction: the data
+## The data: number agreement attraction
 
-@keshev2025 looked at the phenomenon called agreement attraction, by which a noun intervening between a subject and a verb interferes with the number agreement between the subject and the verb.
+@keshev2026 looked at the phenomenon called agreement attraction, by which a noun intervening between a subject and a verb interferes with the number agreement between the subject and the verb.
 In the study, they presented sentences with two verbal phrases and asked participants to select either a singular or a plural verb in the second phrase.
 The sentences followed the structure in @tbl-agree.
 
@@ -30,6 +30,8 @@ Let's read the data.
 
 ```{r}
 #| label: setup
+#| message: false
+#| warning: false
 
 library(tidyverse)
 theme_set(theme_light())
@@ -57,6 +59,10 @@ saluki_en
 
 - `Accuracy` codes correct and incorrect responses as `1` and `0` respectively.
 
+@fig-accuracy shows the proportion of response accuracy split by agreement (match/mismatch) and cue (with/no cue).
+Accuracy is higher when a cue is present than when it is not and when the number matches.
+Thus a mismatch with no cue elicits the lowest accuracy, while a match with cue the highest.
+
 ```{r}
 #| label: fig-accuracy
 #| fig-cap: "Accuracy by agreement and cue."
@@ -70,9 +76,18 @@ saluki_en |>
   facet_grid(cols = vars(Cue))
 ```
 
+@fig-accuracy-part-item shows mean accuracy by participant (left panel) and by sentence (right panel).
+Each grey dot represents the mean accuracy of a participant (left) or a sentence (right).
+The coloured dots are the overall mean accuracy in each agreement/cue condition, with 95% bootstrapped Confidence Intervals.
+The between-participant variability is very high, especially in the no-cue condition.
+The different sentences are more aligned with each other in terms of variability of accuracy, with the exception of sentence 17 (which has a mean accuracy of 18 and 30% in match and mismatch with no cue).
+
 ```{r}
-#| label: fig-accuracy-part
-#| fig-cap: "Accuracy by agreement and cue. Each gray dot represents the mean accuracy of each participant."
+#| label: fig-accuracy-part-item
+#| fig-cap: "Accuracy by agreement and cue, averaged across participants and items."
+#| fig-subcap: 
+#|   - "Participant averages."
+#|   - "Item averages."
 #| code-fold: true
 
 saluki_part <- saluki_en |> 
@@ -106,12 +121,6 @@ ggplot() +
   ) +
   ylim(0, 1) +
   theme(legend.position = "none")
-```
-
-```{r}
-#| label: fig-accuracy-part
-#| fig-cap: "Accuracy by agreement and cue. Each gray dot represents the mean accuracy of each item."
-#| code-fold: true
 
 saluki_item <- saluki_en |> 
   drop_na(Accuracy) |> 
@@ -146,7 +155,33 @@ ggplot() +
   theme(legend.position = "none")
 ```
 
+## The model: varying intercepts by participant and item
+
+We turn now to modelling accuracy as a function of agreement and cue and their interaction, while also accounting for varying intercepts by participant and by item (i.e. sentence).
+The following mathematical formula defines the model.
+Let's use the subscript $i$ to index observations, $j$ to index participant $j$ of observation $i$ and $k$ to index item $k$ of observation $i$.
+$a$ and $c$ are the dummy variables for agreement (match/mismatch) and cue (no cue/with cue).
+We indicate participant-specific parameters with $u$ and item-specific parameters with $v$.
+
+$$
+\begin{aligned}
+ACC_{i} & \sim Bernoulli(p_i)\\
+logit(p_i) & = \beta_0 + u_{0_{j}} + v_{0_{k}}\\
+& + \beta_1 \cdot a_i + \beta_2 \cdot c_i\\
+& + \beta_3 \cdot a_i \cdot c_i\\
+u_{0_j} & \sim Gaussian(0, \tau_{0,j})\\
+v_{0_k} & \sim Gaussian(0, \tau_{0,k})\\
+\end{aligned}
+$$
+
+- $u_{0_j}$ is the participant-specific adjustment of $\beta_0$ (the intercept) for participant $j$ and $v_{0_k}$ is the item-specific adjustment of $\beta_0$ for item $k$.
+
+- The intercept adjustments by participant and by item follow a Gaussian distribution with mean 0 and SD $\tau_{0,j}$ and $\tau_{0,k}$ respectively.
+
 ```{r}
+#| label: acc-ml
+#| message: false
+
 library(brms)
 
 acc_ml <- brm(
@@ -162,6 +197,8 @@ acc_ml <- brm(
 
 ```{r}
 #| label: acc-ml-r-draws-2
+
+library(tidybayes)
 
 acc_r_draws <- acc_ml |> 
   spread_draws(b_Intercept, r_i[i,coef]) |> 
