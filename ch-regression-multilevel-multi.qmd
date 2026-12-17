@@ -1,5 +1,33 @@
 # Multilevel models II
 
+The multilevel (aka mixed-effects) regression models of the previous chapters included participant as a varying (aka random) intercept.
+However, multilevel models are not constrained to a single grouping variable.
+Multiple grouping variables can be included in a multilevel model.
+Another common grouping variable is "item", which normally corresponds to specific stimuli, like words, figures, shapes, sentences, and so on.
+In this chapter, we will see how to include a second varying intercept in a multilevel regression model and how to interpret the output.
+
+## Number agreement attraction: the data
+
+@keshev2025 looked at the phenomenon called agreement attraction, by which a noun intervening between a subject and a verb interferes with the number agreement between the subject and the verb.
+In the study, they presented sentences with two verbal phrases and asked participants to select either a singular or a plural verb in the second phrase.
+The sentences followed the structure in @tbl-agree.
+
+|   | singular (match) | plural (mismatch) |
+|----------|------------------------------|-------------------------------|
+| with cue | The apprentice of the [chef]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant |
+| no cue | The apprentice of the [chef]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant |
+
+: Sentence design {#tbl-agree}
+
+The intervening noun in the examples of @tbl-agree is *chef*: the noun is either singular (*chef*), thus matching the number of the subject *apprentice*, or plural (*chefs*), thus mismatching the number of the subject *aprrentice*.
+Participants have to choose between *was* and *were*.
+To test whether a number cue can facilitate the selection of the verbal number, the sentences either have a cue (i.e. the number of the subject *apprentice* is marked in the first verb, *works*) or they lack a cue (i.e. the number of the subject *apprentice* is not marked in the first verb, *worked*).
+The authors constructed 36 base sentences, each of which with a match/mismatch and cue/no-cue version (so 4 versions of each of the 36 sentences).
+
+In this chapter we will analyse the response accuracy (i.e. whether the participants selected the correct number) as a function of the number match/mismatch of the intervening noun with the subject and the presence of a cue.
+While the study collected data from English and Hebrew speakers, we will analyse the English data only.
+Let's read the data.
+
 ```{r}
 #| label: setup
 
@@ -9,11 +37,113 @@ theme_set(theme_light())
 
 ```{r}
 #| label: saluki
+#| message: false
 
 saluki <- read_csv("data/keshev2025/saluki.csv")
 
 saluki_en <- saluki |> 
   filter(Language == "English")
+
+saluki_en
+```
+
+- `i` is the participant ID.
+
+- `Item` is the sentence ID (36 sentences in total).
+
+- `Cue` tells us whether the sentence contained a cue (`withCue`) or not (`noCue`).
+
+- `Agreement` specifies if the number of the intervening noun matches (`match`) or not (`mismatch`) the number of the subject.
+
+- `Accuracy` codes correct and incorrect responses as `1` and `0` respectively.
+
+```{r}
+#| label: fig-accuracy
+#| fig-cap: "Accuracy by agreement and cue."
+#| code-fold: true
+
+saluki_en |> 
+  drop_na(Accuracy) |> 
+  mutate(Accuracy = as.character(Accuracy)) |> 
+  ggplot(aes(Agreement, fill = Accuracy)) +
+  geom_bar(position = "fill") +
+  facet_grid(cols = vars(Cue))
+```
+
+```{r}
+#| label: fig-accuracy-part
+#| fig-cap: "Accuracy by agreement and cue. Each gray dot represents the mean accuracy of each participant."
+#| code-fold: true
+
+saluki_part <- saluki_en |> 
+  drop_na(Accuracy) |> 
+  group_by(i, Agreement, Cue) |> 
+  summarise(
+    Accuracy = mean(Accuracy),
+    .groups = "drop"
+  )
+
+ggplot() +
+  # Proportion of each participant
+  geom_jitter(
+    data = saluki_part,
+    aes(x = Agreement, y = Accuracy),
+    alpha = 0.25,
+    position = position_jitter(width = 0.1, height = 0)
+  ) +
+  # Mean proportion by stimulus with confidence interval
+  stat_summary(
+    data = saluki_en |> drop_na(Accuracy),
+    aes(x = Agreement, y = Accuracy, colour = Agreement),
+    fun.data = "mean_cl_boot", size = 0.5
+  ) +
+  facet_grid(cols = vars(Cue)) +
+  labs(
+    title = "Accuracy by participant",
+    caption = "Overall mean accuracy is represented by coloured points with 95% bootstrapped Confidence Intervals.",
+    x = "Agreement",
+    y = "Accuracy"
+  ) +
+  ylim(0, 1) +
+  theme(legend.position = "none")
+```
+
+```{r}
+#| label: fig-accuracy-part
+#| fig-cap: "Accuracy by agreement and cue. Each gray dot represents the mean accuracy of each item."
+#| code-fold: true
+
+saluki_item <- saluki_en |> 
+  drop_na(Accuracy) |> 
+  group_by(Item, Agreement, Cue) |> 
+  summarise(
+    Accuracy = mean(Accuracy),
+    .groups = "drop"
+  )
+
+ggplot() +
+  # Proportion of each participant
+  geom_jitter(
+    data = saluki_item,
+    aes(x = Agreement, y = Accuracy),
+    alpha = 0.25,
+    position = position_jitter(width = 0.1, height = 0)
+  ) +
+  # Mean proportion by stimulus with confidence interval
+  stat_summary(
+    data = saluki_en |> drop_na(Accuracy),
+    aes(x = Agreement, y = Accuracy, colour = Agreement),
+    fun.data = "mean_cl_boot", size = 0.5
+  ) +
+  facet_grid(cols = vars(Cue)) +
+  labs(
+    title = "Accuracy by item",
+    caption = "Overall mean accuracy is represented by coloured points with 95% bootstrapped Confidence Intervals.",
+    x = "Agreement",
+    y = "Accuracy"
+  ) +
+  ylim(0, 1) +
+  theme(legend.position = "none")
 ```
 
 ```{r}
