@@ -12,12 +12,14 @@ In this chapter, we will see how to include a second varying intercept in a mult
 In the study, they presented sentences with two verbal phrases and asked participants to select either a singular or a plural verb in the second phrase.
 The sentences followed the structure in @tbl-agree.
 
+::: {#tbl-agree}
 |   | singular (match) | plural (mismatch) |
-|----------------|----------------------------|-----------------------------|
+|------------------------|------------------------|------------------------|
 | with cue | The apprentice of the [chef]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant |
 | no cue | The apprentice of the [chef]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant |
 
 : Sentence design
+:::
 
 The intervening noun in the examples of @tbl-agree is *chef*: the noun is either singular (*chef*), thus matching the number of the subject *apprentice*, or plural (*chefs*), thus mismatching the number of the subject *aprrentice*.
 Participants have to choose between *was* and *were*.
@@ -205,26 +207,105 @@ summary(acc_ml, prob = 0.8)
 The `Multilevel Hyperparameters` section of the summary shows two grouping variables, as expected: `i` and `Item`.
 It informs us that there are 87 participants and 36 items.
 For each grouping variable, the table reports the summary measures and diagnostics for `sd(Intercept)`, i.e $\tau_{0,j}$ and $\tau_{0,k}$ for `i` and `Item` respectively.
-Before we focus on these parameters, let's inspect the regression coefficients.
+Before we focus on these parameters, let's plot the expected values of accuracy based on the regression coefficients of the model.
+Since the model includes varying terms, we need to set `re_formula = NA` in `epred_draws()` to not include the varying coefficients.
+@fig-acc-epred shows the density plots of the posterior draws of the expected values.
 
 ```{r}
+#| label: acc-draws
+
+library(tidybayes)
+
 pred_grid <- expand_grid(
   Agreement = c("match", "mismatch"),
   Cue = c("noCue", "withCue")
 )
 
-acc_draws <- epred_draws(acc_ml, pred_grid, re_formula = NA)
+acc_epred <- epred_draws(acc_ml, pred_grid, re_formula = NA)
 ```
 
 ```{r}
-acc_draws |> 
+#| label: fig-acc-epred
+#| fig-cap: "Posterior draws of the expected values of accuracy depending on agreement and cue presence."
+#| code-fold: true
+
+acc_epred |> 
   ggplot(aes(.epred, Agreement)) +
   stat_halfeye() +
-  facet_grid(cols = vars(Cue))
+  facet_grid(cols = vars(Cue)) +
+  labs(
+    x = "Accuracy (prop)"
+  )
+```
+
+Overall, accuracy is lowest in mismatch/no cue and highest in match/with cue.
+Within cue condition, a number match corresponds to higher accuracy and the presence of a cue also corresponds to higher accuracy.
+Let's now turn to the varying effects.
+
+## Varying intercepts
+
+The varying intercept by participant and by item account for overall differences in average accuracy for different participants and items.
+Note, however, that the effects of agreement and cue presence are constrained to be the same independent of participant and item.
+In other words, the model allows participants and items to differ in their baseline levels of accuracy, but not in how agreement and cue presence affect accuracy.
+We will see how to relax this assumption by allowing these effects to vary across participants and items in the next chapter.
+In the current model, the varying intercepts simply shift the predicted log-odds of accuracy up or down for each participant and item, by the same amount across all combinations of agreement and cue presence.
+
+As mentioned above, the multilevel hyperparameters of this model are $\tau_{0,j}$ and $\tau_0,k$.
+We can extract a posterior summary of these parameters using the `summarise_draws()` function from the posterior package.
+By default, this function returns summaries for all variables in the model, but we can subset the draws to include only specific variables to speed things up.
+The function `subset_draws()` from the posterior package does exactly that.
+Model variables can have strange names, so we can use the `variables()` function to list all model variables.
+
+```{r}
+#| label: variables
+#| message: false
+
+library(posterior)
+
+variables(acc_ml)
+```
+
+The variables that correspond to our parameters of interest $\tau_{0,j}$ and $\tau_0,k$ are called `sd_i__Intercept` and `sd_Item__Intercept`.
+Let's subset the draws to include only those two variables.
+
+```{r}
+#| label: sd-draws
+
+acc_draws <- as_draws_df(acc_ml)
+
+sd_draws <- subset_draws(
+  acc_draws,
+  variable = c("sd_i__Intercept", "sd_Item__Intercept")
+)
+```
+
+We can now use `summarise_draws()` on `sd_draws`.
+The function returns several summary measures by default: mean, median, SD, median absolute deviation, 95% CrIs, $\hat{R}$, bulk and tail ESS.
+
+```{r}
+#| label: acc-sd-summary
+
+summarise_draws(sd_draws) |>
+  # Round to 2 digits
+  mutate(across(where(is.numeric), ~round(.x, 2)))
+```
+
+We can specify the type of summaries we want by adding the corresponding R functions to `summarise_draws()`, separated by commas.
+
+```{r}
+#| label: acc-sd-summary-2
+
+# We want mean, SD and 90% CrI
+summarise_draws(
+  sd_draws,
+  mean, sd, ~quantile(.x, probs = c(0.1, 0.9))
+) |>
+  mutate(across(where(is.numeric), ~round(.x, 2)))
 ```
 
 ```{r}
 #| label: acc-ml-r-draws-2
+#| message: false
 
 library(tidybayes)
 

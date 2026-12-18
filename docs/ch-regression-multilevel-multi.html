@@ -144,6 +144,35 @@ div.csl-indent {
 <link href="site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
 <script src="site_libs/pagedtable-1.1/js/pagedtable.js"></script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="include/webex.css">
 </head>
@@ -737,7 +766,8 @@ div.csl-indent {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#number-agreement-attraction-the-data" id="toc-number-agreement-attraction-the-data" class="nav-link active" data-scroll-target="#number-agreement-attraction-the-data"><span class="header-section-number">43.1</span> Number agreement attraction: the data</a></li>
+  <li><a href="#the-data-number-agreement-attraction" id="toc-the-data-number-agreement-attraction" class="nav-link active" data-scroll-target="#the-data-number-agreement-attraction"><span class="header-section-number">43.1</span> The data: number agreement attraction</a></li>
+  <li><a href="#the-model-varying-intercepts-by-participant-and-item" id="toc-the-model-varying-intercepts-by-participant-and-item" class="nav-link" data-scroll-target="#the-model-varying-intercepts-by-participant-and-item"><span class="header-section-number">43.2</span> The model: varying intercepts by participant and item</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/stefanocoretta/qdal/blob/main/ch-regression-multilevel-multi.qmd" target="_blank" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/stefanocoretta/qdal/issues/new" target="_blank" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -765,8 +795,8 @@ div.csl-indent {
 
 
 <p>The multilevel (aka mixed-effects) regression models of the previous chapters included participant as a varying (aka random) intercept. However, multilevel models are not constrained to a single grouping variable. Multiple grouping variables can be included in a multilevel model. Another common grouping variable is “item”, which normally corresponds to specific stimuli, like words, figures, shapes, sentences, and so on. In this chapter, we will see how to include a second varying intercept in a multilevel regression model and how to interpret the output.</p>
-<section id="number-agreement-attraction-the-data" class="level2" data-number="43.1">
-<h2 data-number="43.1" class="anchored" data-anchor-id="number-agreement-attraction-the-data"><span class="header-section-number">43.1</span> Number agreement attraction: the data</h2>
+<section id="the-data-number-agreement-attraction" class="level2" data-number="43.1">
+<h2 data-number="43.1" class="anchored" data-anchor-id="the-data-number-agreement-attraction"><span class="header-section-number">43.1</span> The data: number agreement attraction</h2>
 <p><span class="citation" data-cites="keshev2026">Keshev et al. (<a href="references.html#ref-keshev2026" role="doc-biblioref">2026</a>)</span> looked at the phenomenon called agreement attraction, by which a noun intervening between a subject and a verb interferes with the number agreement between the subject and the verb. In the study, they presented sentences with two verbal phrases and asked participants to select either a singular or a plural verb in the second phrase. The sentences followed the structure in <a href="#tbl-agree" class="quarto-xref">Table&nbsp;<span>43.1</span></a>.</p>
 <div id="tbl-agree" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -776,9 +806,9 @@ Table&nbsp;43.1: Sentence design
 <div aria-describedby="tbl-agree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
 <colgroup>
-<col style="width: 14%">
-<col style="width: 42%">
-<col style="width: 43%">
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -957,37 +987,76 @@ Figure&nbsp;43.2: Accuracy by agreement and cue, averaged across participants an
 </figure>
 </div>
 </div>
+</section>
+<section id="the-model-varying-intercepts-by-participant-and-item" class="level2" data-number="43.2">
+<h2 data-number="43.2" class="anchored" data-anchor-id="the-model-varying-intercepts-by-participant-and-item"><span class="header-section-number">43.2</span> The model: varying intercepts by participant and item</h2>
+<p>We turn now to modelling accuracy as a function of agreement and cue and their interaction, while also accounting for varying intercepts by participant and by item (i.e.&nbsp;sentence). The following mathematical formula defines the model. Let’s use the subscript <span class="math inline">\(i\)</span> to index observations, <span class="math inline">\(j\)</span> to index participant <span class="math inline">\(j\)</span> of observation <span class="math inline">\(i\)</span> and <span class="math inline">\(k\)</span> to index item <span class="math inline">\(k\)</span> of observation <span class="math inline">\(i\)</span>. <span class="math inline">\(a\)</span> and <span class="math inline">\(c\)</span> are the dummy variables for agreement (match/mismatch) and cue (no cue/with cue). We indicate participant-specific parameters with <span class="math inline">\(u\)</span> and item-specific parameters with <span class="math inline">\(v\)</span>.</p>
+<p><span class="math display">\[
+\begin{aligned}
+ACC_{i} &amp; \sim Bernoulli(p_i)\\
+logit(p_i) &amp; = \beta_0 + u_{0_{j}} + v_{0_{k}}\\
+&amp; + \beta_1 \cdot a_i + \beta_2 \cdot c_i\\
+&amp; + \beta_3 \cdot a_i \cdot c_i\\
+u_{0_j} &amp; \sim Gaussian(0, \tau_{0,j})\\
+v_{0_k} &amp; \sim Gaussian(0, \tau_{0,k})\\
+\end{aligned}
+\]</span></p>
+<ul>
+<li><p><span class="math inline">\(u_{0_j}\)</span> is the participant-specific adjustment of <span class="math inline">\(\beta_0\)</span> (the intercept) for participant <span class="math inline">\(j\)</span> and <span class="math inline">\(v_{0_k}\)</span> is the item-specific adjustment of <span class="math inline">\(\beta_0\)</span> for item <span class="math inline">\(k\)</span>.</p></li>
+<li><p>The intercept adjustments by participant and by item follow a Gaussian distribution with mean 0 and SD <span class="math inline">\(\tau_{0,j}\)</span> and <span class="math inline">\(\tau_{0,k}\)</span> respectively.</p></li>
+</ul>
+<p>For example, the log-odds of a correct response in the match/no cue condition (the reference levels of agreement <span class="math inline">\(a\)</span> and cue condition <span class="math inline">\(c\)</span>) for participant <span class="math inline">\(j = 1\)</span> and item <span class="math inline">\(k = 1\)</span> are equal to <span class="math inline">\(\beta_0 + u_{0_1} + v_{0_1}\)</span>. In other words, the model allows us to adjust the overall intercept <span class="math inline">\(\beta_0\)</span> depending on the specific participant and item. To include multiple varying intercepts in a brms model, we simply use a <code>+</code> sign: <code>(1 | i) + (1 | Item)</code> includes a varying intercept by participant (<code>i</code>) and a varying intercept by item (<code>Item</code>). Let’s fit the model.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(brms)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Loading required package: Rcpp</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Loading 'brms' package (version 2.23.0). Useful instructions
-can be found by typing help('brms'). A more detailed introduction
-to the package is available through vignette('brms_overview').</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>
-Attaching package: 'brms'</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>The following object is masked from 'package:stats':
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(brms)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>acc_ml <span class="ot">&lt;-</span> <span class="fu">brm</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  Accuracy <span class="sc">~</span> Agreement <span class="sc">*</span> Cue <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span> <span class="sc">|</span> i) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> Item),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> bernoulli,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> saluki_en,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">cores =</span> <span class="dv">4</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2211</span>,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">"cache/ch-regression-multilevel-multi-acc_ml"</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(acc_ml, <span class="at">prob =</span> <span class="fl">0.8</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> Family: bernoulli 
+  Links: mu = logit 
+Formula: Accuracy ~ Agreement * Cue + (1 | i) + (1 | Item) 
+   Data: saluki_en (Number of observations: 3158) 
+  Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+         total post-warmup draws = 4000
 
-    ar</code></pre>
+Multilevel Hyperparameters:
+~i (Number of levels: 87) 
+              Estimate Est.Error l-80% CI u-80% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)     1.24      0.12     1.09     1.41 1.01      886     1776
+
+~Item (Number of levels: 36) 
+              Estimate Est.Error l-80% CI u-80% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)     0.53      0.09     0.43     0.65 1.00     1714     2570
+
+Regression Coefficients:
+                             Estimate Est.Error l-80% CI u-80% CI Rhat Bulk_ESS
+Intercept                        2.03      0.20     1.78     2.28 1.01      718
+Agreementmismatch               -1.49      0.14    -1.68    -1.31 1.00     3423
+CuewithCue                       0.72      0.17     0.50     0.94 1.00     2617
+Agreementmismatch:CuewithCue     1.02      0.22     0.73     1.30 1.00     2270
+                             Tail_ESS
+Intercept                        1662
+Agreementmismatch                3104
+CuewithCue                       3338
+Agreementmismatch:CuewithCue     3112
+
+Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>acc_ml <span class="ot">&lt;-</span> <span class="fu">brm</span>(</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  Accuracy <span class="sc">~</span> Agreement <span class="sc">*</span> Cue <span class="sc">+</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    (<span class="dv">1</span> <span class="sc">|</span> i) <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> Item),</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> bernoulli,</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> saluki_en,</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">cores =</span> <span class="dv">4</span>,</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">2211</span>,</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">"cache/ch-regression-multilevel-multi-acc_ml"</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>The <code>Multilevel Hyperparameters</code> section of the summary shows two grouping variables, as expected: <code>i</code> and <code>Item</code>. It informs us that there are 87 participants and 36 items. For each grouping variable, the table reports the summary measures and diagnostics for <code>sd(Intercept)</code>, i.e <span class="math inline">\(\tau_{0,j}\)</span> and <span class="math inline">\(\tau_{0,k}\)</span> for <code>i</code> and <code>Item</code> respectively. Before we focus on these parameters, let’s plot the expected values of accuracy based on the regression coefficients of the model. Since the model includes varying terms, we need to set <code>re_formula = NA</code> in <code>epred_draws()</code> to not include the varying coefficients. <a href="#fig-acc-epred" class="quarto-xref">Figure&nbsp;<span>43.3</span></a> shows the density plots of the posterior draws of the expected values.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidybayes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidybayes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>
 Attaching package: 'tidybayes'</code></pre>
@@ -997,53 +1066,199 @@ Attaching package: 'tidybayes'</code></pre>
 
     dstudent_t, pstudent_t, qstudent_t, rstudent_t</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>acc_r_draws <span class="ot">&lt;-</span> acc_ml <span class="sc">|&gt;</span> </span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spread_draws</span>(b_Intercept, r_i[i,coef]) <span class="sc">|&gt;</span> </span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">b_u_0 =</span> b_Intercept <span class="sc">+</span> r_i,</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">i =</span> <span class="fu">as.factor</span>(i)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pred_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Agreement =</span> <span class="fu">c</span>(<span class="st">"match"</span>, <span class="st">"mismatch"</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cue =</span> <span class="fu">c</span>(<span class="st">"noCue"</span>, <span class="st">"withCue"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>acc_epred <span class="ot">&lt;-</span> <span class="fu">epred_draws</span>(acc_ml, pred_grid, <span class="at">re_formula =</span> <span class="cn">NA</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>mean_intercept <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">plogis</span>(acc_r_draws<span class="sc">$</span>b_Intercept))</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>acc_r_draws <span class="sc">|&gt;</span> </span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">plogis</span>(b_u_0), <span class="fu">reorder</span>(i, <span class="fu">plogis</span>(b_u_0)))) <span class="sc">+</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mean_intercept) <span class="sc">+</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_halfeye</span>() <span class="sc">+</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Accuracy"</span>, <span class="at">y =</span> <span class="st">"Participants"</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>acc_epred <span class="sc">|&gt;</span> </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(.epred, Agreement)) <span class="sc">+</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_halfeye</span>() <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_grid</span>(<span class="at">cols =</span> <span class="fu">vars</span>(Cue)) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Accuracy (prop)"</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-acc-epred" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acc-epred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="ch-regression-multilevel-multi_files/figure-html/fig-acc-epred-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acc-epred-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;43.3: Posterior draws of the expected values of accuracy depending on agreement and cue presence.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Overall, accuracy is lowest in mismatch/no cue and highest in match/with cue. Within cue condition, a number match corresponds to higher accuracy and the presence of a cue also corresponds to higher accuracy. Let’s now turn to the varying effects.</p>
+<p>The varying intercept by participant and by item account for overall differences in average accuracy for different participants and items. Note, however, that the effects of agreement and cue presence are constrained to be the same independent of participant and item. In other words, the model allows participants and items to differ in their baseline levels of accuracy, but not in how agreement and cue presence affect accuracy. We will see how to relax this assumption by allowing these effects to vary across participants and items in the next chapter. In the current model, the varying intercepts simply shift the predicted log-odds of accuracy up or down for each participant and item, by the same amount across all combinations of agreement and cue presence.</p>
+<p>As mentioned above, the multilevel hyperparameters of this model are <span class="math inline">\(\tau_{0,j}\)</span> and <span class="math inline">\(\tau_0,k\)</span>. We can extract a posterior summary of these parameters using the <code>summarise_draws()</code> function from the posterior package. By default, this function returns summaries for all variables in the model, but we can subset the draws to include only specific variables to speed things up. The function <code>subset_draws()</code> from the posterior package does exactly that. Model variables can have strange names, so we can use the <code>variables()</code> function to list all model variables.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(posterior)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>This is posterior version 1.7.0</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'posterior'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:stats':
+
+    mad, sd, var</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following objects are masked from 'package:base':
+
+    %in%, match</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">variables</span>(acc_ml)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  [1] "b_Intercept"                    "b_Agreementmismatch"           
+  [3] "b_CuewithCue"                   "b_Agreementmismatch:CuewithCue"
+  [5] "sd_i__Intercept"                "sd_Item__Intercept"            
+  [7] "Intercept"                      "r_i[1636994336,Intercept]"     
+  [9] "r_i[1636994363,Intercept]"      "r_i[1636994404,Intercept]"     
+ [11] "r_i[1636994452,Intercept]"      "r_i[1636994477,Intercept]"     
+ [13] "r_i[1636994567,Intercept]"      "r_i[1636994593,Intercept]"     
+ [15] "r_i[1636994600,Intercept]"      "r_i[1636994907,Intercept]"     
+ [17] "r_i[1636995013,Intercept]"      "r_i[1636998839,Intercept]"     
+ [19] "r_i[1636998884,Intercept]"      "r_i[1636998913,Intercept]"     
+ [21] "r_i[1636998940,Intercept]"      "r_i[1636998951,Intercept]"     
+ [23] "r_i[1636999077,Intercept]"      "r_i[1636999096,Intercept]"     
+ [25] "r_i[1636999334,Intercept]"      "r_i[1636999392,Intercept]"     
+ [27] "r_i[1636999540,Intercept]"      "r_i[1637001619,Intercept]"     
+ [29] "r_i[1637001625,Intercept]"      "r_i[1637001718,Intercept]"     
+ [31] "r_i[1637001728,Intercept]"      "r_i[1637001766,Intercept]"     
+ [33] "r_i[1637001830,Intercept]"      "r_i[1637001836,Intercept]"     
+ [35] "r_i[1637001869,Intercept]"      "r_i[1637002130,Intercept]"     
+ [37] "r_i[1637002226,Intercept]"      "r_i[1637003353,Intercept]"     
+ [39] "r_i[1637003451,Intercept]"      "r_i[1637003482,Intercept]"     
+ [41] "r_i[1637003490,Intercept]"      "r_i[1637003520,Intercept]"     
+ [43] "r_i[1637003529,Intercept]"      "r_i[1637003535,Intercept]"     
+ [45] "r_i[1637003576,Intercept]"      "r_i[1637003660,Intercept]"     
+ [47] "r_i[1637003694,Intercept]"      "r_i[1637003812,Intercept]"     
+ [49] "r_i[1637003878,Intercept]"      "r_i[1637003902,Intercept]"     
+ [51] "r_i[1637004029,Intercept]"      "r_i[1637004047,Intercept]"     
+ [53] "r_i[1637004184,Intercept]"      "r_i[1637004360,Intercept]"     
+ [55] "r_i[1637004649,Intercept]"      "r_i[1637004699,Intercept]"     
+ [57] "r_i[1637008360,Intercept]"      "r_i[1637008375,Intercept]"     
+ [59] "r_i[1637008406,Intercept]"      "r_i[1637008445,Intercept]"     
+ [61] "r_i[1637008461,Intercept]"      "r_i[1637008510,Intercept]"     
+ [63] "r_i[1637008805,Intercept]"      "r_i[1637008828,Intercept]"     
+ [65] "r_i[1637009070,Intercept]"      "r_i[1637010419,Intercept]"     
+ [67] "r_i[1637093394,Intercept]"      "r_i[1637093474,Intercept]"     
+ [69] "r_i[1637093552,Intercept]"      "r_i[1637093560,Intercept]"     
+ [71] "r_i[1637093629,Intercept]"      "r_i[1637093788,Intercept]"     
+ [73] "r_i[1637093801,Intercept]"      "r_i[1637093820,Intercept]"     
+ [75] "r_i[1637093830,Intercept]"      "r_i[1637093984,Intercept]"     
+ [77] "r_i[1637095212,Intercept]"      "r_i[1637096077,Intercept]"     
+ [79] "r_i[1637771202,Intercept]"      "r_i[1637771272,Intercept]"     
+ [81] "r_i[1637771298,Intercept]"      "r_i[1637771303,Intercept]"     
+ [83] "r_i[1637771328,Intercept]"      "r_i[1637771381,Intercept]"     
+ [85] "r_i[1637771391,Intercept]"      "r_i[1637771581,Intercept]"     
+ [87] "r_i[1637771852,Intercept]"      "r_i[1637772394,Intercept]"     
+ [89] "r_i[1637775966,Intercept]"      "r_i[1637779502,Intercept]"     
+ [91] "r_i[1637779625,Intercept]"      "r_i[1637779737,Intercept]"     
+ [93] "r_i[1637779882,Intercept]"      "r_i[1637779962,Intercept]"     
+ [95] "r_Item[1,Intercept]"            "r_Item[2,Intercept]"           
+ [97] "r_Item[3,Intercept]"            "r_Item[4,Intercept]"           
+ [99] "r_Item[5,Intercept]"            "r_Item[6,Intercept]"           
+[101] "r_Item[7,Intercept]"            "r_Item[8,Intercept]"           
+[103] "r_Item[9,Intercept]"            "r_Item[10,Intercept]"          
+[105] "r_Item[11,Intercept]"           "r_Item[12,Intercept]"          
+[107] "r_Item[13,Intercept]"           "r_Item[14,Intercept]"          
+[109] "r_Item[15,Intercept]"           "r_Item[16,Intercept]"          
+[111] "r_Item[17,Intercept]"           "r_Item[18,Intercept]"          
+[113] "r_Item[19,Intercept]"           "r_Item[20,Intercept]"          
+[115] "r_Item[21,Intercept]"           "r_Item[22,Intercept]"          
+[117] "r_Item[23,Intercept]"           "r_Item[24,Intercept]"          
+[119] "r_Item[25,Intercept]"           "r_Item[26,Intercept]"          
+[121] "r_Item[27,Intercept]"           "r_Item[28,Intercept]"          
+[123] "r_Item[29,Intercept]"           "r_Item[30,Intercept]"          
+[125] "r_Item[31,Intercept]"           "r_Item[32,Intercept]"          
+[127] "r_Item[33,Intercept]"           "r_Item[34,Intercept]"          
+[129] "r_Item[35,Intercept]"           "r_Item[36,Intercept]"          
+[131] "lprior"                         "lp__"                          </code></pre>
+</div>
+</div>
+<p>The variables that correspond to our parameters of interest <span class="math inline">\(\tau_{0,j}\)</span> and <span class="math inline">\(\tau_0,k\)</span> are called <code>sd_i__Intercept</code> and <code>sd_Item__Intercept</code>. Let’s subset the draws to include only those two variables.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>acc_draws <span class="ot">&lt;-</span> <span class="fu">as_draws_df</span>(acc_ml)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>sd_draws <span class="ot">&lt;-</span> <span class="fu">subset_draws</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  acc_draws,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">variable =</span> <span class="fu">c</span>(<span class="st">"sd_i__Intercept"</span>, <span class="st">"sd_Item__Intercept"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can now use <code>summarise_draws()</code> on <code>sd_draws</code>. The function returns several summary measures by default: mean, median, SD, median absolute deviation, 95% CrIs, <span class="math inline">\(\hat{R}\)</span>, bulk and tail ESS. We set here <code>.num_args = list(digits = 2)</code> to show only two digits.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarise_draws</span>(sd_draws, <span class="at">.num_args =</span> <span class="fu">list</span>(<span class="at">digits =</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["variable"],"name":[1],"type":["chr"],"align":["left"]},{"label":["mean"],"name":[2],"type":["dbl"],"align":["right"]},{"label":["median"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["sd"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["mad"],"name":[5],"type":["dbl"],"align":["right"]},{"label":["q5"],"name":[6],"type":["dbl"],"align":["right"]},{"label":["q95"],"name":[7],"type":["dbl"],"align":["right"]},{"label":["rhat"],"name":[8],"type":["dbl"],"align":["right"]},{"label":["ess_bulk"],"name":[9],"type":["dbl"],"align":["right"]},{"label":["ess_tail"],"name":[10],"type":["dbl"],"align":["right"]}],"data":[{"1":"sd_i__Intercept","2":"1.2442925","3":"1.2373900","4":"0.11933690","5":"0.11755472","6":"1.0626593","7":"1.4498698","8":"1.006621","9":"886.0769","10":"1776.059"},{"1":"sd_Item__Intercept","2":"0.5305012","3":"0.5234804","4":"0.08860023","5":"0.08534192","6":"0.4006888","7":"0.6901726","8":"1.001141","9":"1713.7673","10":"2569.610"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidybayes)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>acc_r_draws <span class="ot">&lt;-</span> acc_ml <span class="sc">|&gt;</span> </span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spread_draws</span>(b_Intercept, r_i[i,coef]) <span class="sc">|&gt;</span> </span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">b_u_0 =</span> b_Intercept <span class="sc">+</span> r_i,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">i =</span> <span class="fu">as.factor</span>(i)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>mean_intercept <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">plogis</span>(acc_r_draws<span class="sc">$</span>b_Intercept))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>acc_r_draws <span class="sc">|&gt;</span> </span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">plogis</span>(b_u_0), <span class="fu">reorder</span>(i, <span class="fu">plogis</span>(b_u_0)))) <span class="sc">+</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mean_intercept) <span class="sc">+</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_halfeye</span>() <span class="sc">+</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Accuracy"</span>, <span class="at">y =</span> <span class="st">"Participants"</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="ch-regression-multilevel-multi_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+<p><img src="ch-regression-multilevel-multi_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>acc_item_draws <span class="ot">&lt;-</span> acc_ml <span class="sc">|&gt;</span> </span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spread_draws</span>(b_Intercept, r_Item[Item,coef]) <span class="sc">|&gt;</span> </span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">b_u_0 =</span> b_Intercept <span class="sc">+</span> r_Item,</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Item =</span> <span class="fu">as.factor</span>(Item)</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>acc_item_draws <span class="ot">&lt;-</span> acc_ml <span class="sc">|&gt;</span> </span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">spread_draws</span>(b_Intercept, r_Item[Item,coef]) <span class="sc">|&gt;</span> </span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">b_u_0 =</span> b_Intercept <span class="sc">+</span> r_Item,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Item =</span> <span class="fu">as.factor</span>(Item)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mean_intercept <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">plogis</span>(acc_r_draws<span class="sc">$</span>b_Intercept))</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>acc_item_draws <span class="sc">|&gt;</span> </span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">plogis</span>(b_u_0), <span class="fu">reorder</span>(Item, <span class="fu">plogis</span>(b_u_0)))) <span class="sc">+</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mean_intercept) <span class="sc">+</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_halfeye</span>() <span class="sc">+</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Accuracy"</span>, <span class="at">y =</span> <span class="st">"Items"</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>mean_intercept <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">plogis</span>(acc_r_draws<span class="sc">$</span>b_Intercept))</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>acc_item_draws <span class="sc">|&gt;</span> </span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">plogis</span>(b_u_0), <span class="fu">reorder</span>(Item, <span class="fu">plogis</span>(b_u_0)))) <span class="sc">+</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mean_intercept) <span class="sc">+</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_halfeye</span>() <span class="sc">+</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Accuracy"</span>, <span class="at">y =</span> <span class="st">"Items"</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="ch-regression-multilevel-multi_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
+<p><img src="ch-regression-multilevel-multi_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
