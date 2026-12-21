@@ -711,7 +711,7 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-regression-multilevel-multi.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Multilevel models II</span></span></a>
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">More than one varying intercept</span></span></a>
   </div>
 </li>
       </ul>
@@ -767,7 +767,7 @@ window.Quarto = {
 </header>
 
 
-<p>In <span class="quarto-unresolved-ref">?sec-regression-multilevel</span>, we modelled reaction times (RTs) as a function of phoneme Levenshtein distance, including varying intercepts by participant. The model’s intercept therefore represents the estimated logged RT when the Levenshtein distance is zero. In some cases, zero for numeric predictors is meaningful (for example, if you are counting hand gestures of infants, a count of zero makes sense, it just means that the infant did not produce any gesture), but in other cases zero does not make sense: a typical example is duration or length, like segment duration. A segment, like a vowel, can’t be 0 ms long: that would mean there is no vowel. Similarly, a Levenshtein distance of zero is not possible when comparing two different words: at least one edit operation (deletion, substitution, or insertion) is required to transform one word into another. Consequently, the intercept of the model we fitted in the previous chapter corresponds to a theoretically impossible value of the predictor.</p>
+<p>In <a href="ch-regression-multilevel.html" class="quarto-xref"><span>Chapter 41</span></a>, we modelled reaction times (RTs) as a function of phoneme Levenshtein distance, including varying intercepts by participant. The model’s intercept therefore represents the estimated logged RT when the Levenshtein distance is zero. In some cases, zero for numeric predictors is meaningful (for example, if you are counting hand gestures of infants, a count of zero makes sense, it just means that the infant did not produce any gesture), but in other cases zero does not make sense: a typical example is duration or length, like segment duration. A segment, like a vowel, can’t be 0 ms long: that would mean there is no vowel. Similarly, a Levenshtein distance of zero is not possible when comparing two different words: at least one edit operation (deletion, substitution, or insertion) is required to transform one word into another. Consequently, the intercept of the model we fitted in the previous chapter corresponds to a theoretically impossible value of the predictor.</p>
 <p>We can resolve this by transforming the Levenshtein distance. A common transformation of numeric predictors is <strong>centring</strong>. To centre a predictor, we simply subtract the overall mean of the predictor from each value. The mean distance in the data is about 7. In the following code, we centre <code>PhonLev</code> in the new column <code>PhonLev_c</code>.</p>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
@@ -1702,8 +1702,8 @@ window.onload = function() {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./ch-regression-multilevel-multi.html" class="pagination-link" aria-label="Multilevel models II">
-        <span class="nav-page-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">Multilevel models II</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./ch-regression-multilevel-multi.html" class="pagination-link" aria-label="More than one varying intercept">
+        <span class="nav-page-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">More than one varying intercept</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

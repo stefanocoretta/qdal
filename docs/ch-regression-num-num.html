@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -97,18 +97,19 @@ div.csl-indent {
 <link href="./ch-regression-cat-num.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-b626d73c4c936ccc3cb08be7d45d1df6.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-bf8541b1296accc9344c8d492b94c564.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4e751885b82ca7a74ee44247aeca922a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-bf8541b1296accc9344c8d492b94c564.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b7e1272f303b43dad44f66b9204cf1c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-034ea5bad0c016bdfe3e4e04888c3109.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-b7e1272f303b43dad44f66b9204cf1c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -187,7 +188,7 @@ window.Quarto = {
 <link rel="stylesheet" href="include/webex.css">
 </head>
 
-<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -210,6 +211,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -239,13 +241,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -339,6 +347,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -353,13 +362,13 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-  <nav class="quarto-secondary-nav">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
     <div class="container-fluid d-flex">
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch-regression-num-num.html">Week 10</a></li><li class="breadcrumb-item"><a href="./ch-regression-num-num.html"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Interactions in regression: two numeric predictors</span></a></li></ol></nav>
-        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch-regression-num-num.html">Week 10</a></li><li class="breadcrumb-item"><a href="./ch-regression-num-num.html"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Interactions in regression: two numeric predictors</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
         <i class="bi bi-search"></i>
@@ -370,14 +379,14 @@ window.Quarto = {
 <!-- content -->
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
 <!-- sidebar -->
-  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Quantitative Data Analysis for Linguists in R</a> 
         <div class="sidebar-tools-main tools-wide">
     <a href="https://github.com/stefanocoretta/qdal" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code" target="_blank"><i class="bi bi-github"></i></a>
     <a href="./Quantitative-Data-Analysis-for-Linguists-in-R.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
     </div>
       </div>
@@ -402,13 +411,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 2</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Week 2</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-research-methods.html" class="sidebar-item-text sidebar-link">
@@ -449,13 +455,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 3</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Week 3</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-inference.html" class="sidebar-item-text sidebar-link">
@@ -490,13 +493,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 4</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Week 4</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-research-cycle.html" class="sidebar-item-text sidebar-link">
@@ -537,13 +537,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 5</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Week 5</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-probability.html" class="sidebar-item-text sidebar-link">
@@ -578,13 +575,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 6</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Week 6</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-regression-intro.html" class="sidebar-item-text sidebar-link">
@@ -613,13 +607,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 7</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Week 7</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-null-ritual.html" class="sidebar-item-text sidebar-link">
@@ -642,13 +633,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 8</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Week 8</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-regression-bernoulli.html" class="sidebar-item-text sidebar-link">
@@ -677,13 +665,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 9</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Week 9</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-open-research.html" class="sidebar-item-text sidebar-link">
@@ -712,13 +697,10 @@ window.Quarto = {
   </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
- <span class="menu-text">Week 10</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Week 10</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./ch-regression-num-num.html" class="sidebar-item-text sidebar-link active">
@@ -739,6 +721,32 @@ window.Quarto = {
 </li>
       </ul>
   </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Further learning</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch-regression-multilevel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">41</span>&nbsp; <span class="chapter-title">Multilevel/mixed-effects regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch-regression-centring.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">42</span>&nbsp; <span class="chapter-title">ch-regression-centring</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch-regression-multilevel-multi.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">43</span>&nbsp; <span class="chapter-title">More than one varying intercept</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./references.html" class="sidebar-item-text sidebar-link">
@@ -747,13 +755,10 @@ window.Quarto = {
 </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
- <span class="menu-text">Appendices</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" aria-controls="quarto-sidebar-section-11" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-11-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
-      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-11" aria-labelledby="quarto-sidebar-section-11-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./app-reg-cheat-sheet.html" class="sidebar-item-text sidebar-link">
@@ -768,7 +773,7 @@ window.Quarto = {
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
@@ -783,10 +788,10 @@ window.Quarto = {
 <div class="toc-actions"><ul><li><a href="https://github.com/stefanocoretta/qdal/blob/main/ch-regression-num-num.qmd" target="_blank" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/stefanocoretta/qdal/issues/new" target="_blank" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch-regression-num-num.html">Week 10</a></li><li class="breadcrumb-item"><a href="./ch-regression-num-num.html"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Interactions in regression: two numeric predictors</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch-regression-num-num.html">Week 10</a></li><li class="breadcrumb-item"><a href="./ch-regression-num-num.html"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Interactions in regression: two numeric predictors</span></a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title"><span id="sec-regression-num-num" class="quarto-section-identifier"><span class="chapter-number">38</span>&nbsp; <span class="chapter-title">Interactions in regression: two numeric predictors</span></span></h1>
 </div>
@@ -856,12 +861,12 @@ window.Quarto = {
 <div class="cell" data-layout-align="center">
 <ol type="a">
 <li>Which is the outcome variable of the regression model needed to assess the research hypotheses and question above?
-<div id="radio_ZJAFNWSIXP" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_ZJAFNWSIXP" value="answer"> <span>Presence of a scalar inference.</span></label><label><input type="radio" autocomplete="off" name="radio_ZJAFNWSIXP" value=""> <span>Semantic distance.</span></label><label><input type="radio" autocomplete="off" name="radio_ZJAFNWSIXP" value=""> <span>Co-occurrence frequency.</span></label>
+<div id="radio_JKENPXOXXV" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_JKENPXOXXV" value="answer"> <span>Presence of a scalar inference.</span></label><label><input type="radio" autocomplete="off" name="radio_JKENPXOXXV" value=""> <span>Semantic distance.</span></label><label><input type="radio" autocomplete="off" name="radio_JKENPXOXXV" value=""> <span>Co-occurrence frequency.</span></label>
 </div></li>
 <li>Which distribution family should be used in this regression model?
-<div id="radio_GVZZFTBBQL" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_GVZZFTBBQL" value=""> <span>Log-normal.</span></label><label><input type="radio" autocomplete="off" name="radio_GVZZFTBBQL" value=""> <span>Gaussian.</span></label><label><input type="radio" autocomplete="off" name="radio_GVZZFTBBQL" value="answer"> <span>Bernoulli.</span></label>
+<div id="radio_WDJDWVHBQJ" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_WDJDWVHBQJ" value=""> <span>Log-normal.</span></label><label><input type="radio" autocomplete="off" name="radio_WDJDWVHBQJ" value=""> <span>Gaussian.</span></label><label><input type="radio" autocomplete="off" name="radio_WDJDWVHBQJ" value="answer"> <span>Bernoulli.</span></label>
 </div></li>
 </ol>
 </div>
@@ -1361,8 +1366,8 @@ Figure&nbsp;38.12: Mean and 95% CrI of the probability of scalar inference as a 
 <span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">"scatter3d"</span>, <span class="at">mode =</span> <span class="st">"markers"</span></span>
 <span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div class="plotly html-widget html-fill-item" id="htmlwidget-4cfc27ec990cdafb6406" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-4cfc27ec990cdafb6406">{"x":{"visdat":{"14079377329c1":["function () ","plotlyVisDat"]},"cur_data":"14079377329c1","attrs":{"14079377329c1":{"x":{},"y":{},"z":{},"marker":{"color":{},"size":4},"mode":"markers","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"scene":{"xaxis":{"title":"logfreq"},"yaxis":{"title":"semdist"},"zaxis":{"title":"mean"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511],"y":[-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101],"z":[0.16866518321657353,0.15968819437303167,0.1515130505280857,0.14412555053870535,0.1374980868875201,0.13159364324854944,0.12636935719646761,0.12177940617242893,0.1177771647636696,0.11431669914358955,0.17445684174187531,0.17600566156963643,0.17789193793103628,0.18012350181195591,0.18270578134895529,0.18564146930289624,0.18893018312968676,0.19256814338466818,0.19654790582916179,0.20085818831708807,0.18074769690678216,0.19384393607193023,0.2078879069686049,0.22289687516753734,0.23887385977751069,0.25580483006059207,0.27365633474258338,0.29237391920286698,0.31188167194295435,0.33208315125467619,0.18755708882433933,0.21325453172596645,0.24160165350135754,0.2725721380947157,0.30604327216740718,0.34178399649544011,0.37945173468273358,0.41860073408170834,0.45870277857743402,0.49917853546933227,0.19490010619075238,0.23426129794605502,0.27898754041073948,0.3287321822095039,0.38273388507381179,0.4398192468993441,0.49848551080821701,0.55705772385485564,0.6138864470473524,0.66753574677971439,0.20278626537011613,0.25685294536585535,0.31981815246162532,0.39030501359953634,0.465752712000848,0.54270875532545915,0.61745155664342577,0.68671377737133465,0.74821440893001734,0.80083798933284678,0.21121814903530578,0.28097633464307981,0.36366249370527781,0.45556841664086933,0.55058164825823652,0.6417207670645928,0.72316814173004407,0.79160039952821248,0.84628401064219927,0.88832451333240026,0.22019012362962637,0.30653162422119212,0.40988671839780433,0.52230864986945402,0.63232446956743993,0.72947179937220097,0.80800103587177519,0.8672739144791014,0.90986459422196364,0.93946577648425922,0.22968728697213997,0.33337041297518066,0.45768311502331982,0.58811461924874819,0.70681581562357676,0.80188454836858669,0.87089894571877846,0.9177482994889723,0.94824325266000775,0.9676135272526295,0.23968480984478932,0.36129777653253431,0.50612672691306149,0.65072744670531146,0.77138238504933343,0.85830756563428723,0.91498115735074326,0.9498039348510503,0.97053496122269278,0.98269701081182581],"marker":{"color":[0.16866518321657353,0.15968819437303167,0.1515130505280857,0.14412555053870535,0.1374980868875201,0.13159364324854944,0.12636935719646761,0.12177940617242893,0.1177771647636696,0.11431669914358955,0.17445684174187531,0.17600566156963643,0.17789193793103628,0.18012350181195591,0.18270578134895529,0.18564146930289624,0.18893018312968676,0.19256814338466818,0.19654790582916179,0.20085818831708807,0.18074769690678216,0.19384393607193023,0.2078879069686049,0.22289687516753734,0.23887385977751069,0.25580483006059207,0.27365633474258338,0.29237391920286698,0.31188167194295435,0.33208315125467619,0.18755708882433933,0.21325453172596645,0.24160165350135754,0.2725721380947157,0.30604327216740718,0.34178399649544011,0.37945173468273358,0.41860073408170834,0.45870277857743402,0.49917853546933227,0.19490010619075238,0.23426129794605502,0.27898754041073948,0.3287321822095039,0.38273388507381179,0.4398192468993441,0.49848551080821701,0.55705772385485564,0.6138864470473524,0.66753574677971439,0.20278626537011613,0.25685294536585535,0.31981815246162532,0.39030501359953634,0.465752712000848,0.54270875532545915,0.61745155664342577,0.68671377737133465,0.74821440893001734,0.80083798933284678,0.21121814903530578,0.28097633464307981,0.36366249370527781,0.45556841664086933,0.55058164825823652,0.6417207670645928,0.72316814173004407,0.79160039952821248,0.84628401064219927,0.88832451333240026,0.22019012362962637,0.30653162422119212,0.40988671839780433,0.52230864986945402,0.63232446956743993,0.72947179937220097,0.80800103587177519,0.8672739144791014,0.90986459422196364,0.93946577648425922,0.22968728697213997,0.33337041297518066,0.45768311502331982,0.58811461924874819,0.70681581562357676,0.80188454836858669,0.87089894571877846,0.9177482994889723,0.94824325266000775,0.9676135272526295,0.23968480984478932,0.36129777653253431,0.50612672691306149,0.65072744670531146,0.77138238504933343,0.85830756563428723,0.91498115735074326,0.9498039348510503,0.97053496122269278,0.98269701081182581],"size":4,"line":{"color":"rgba(31,119,180,1)"}},"mode":"markers","type":"scatter3d","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-33a1d8ade9792d771ab4" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-33a1d8ade9792d771ab4">{"x":{"visdat":{"9a8713e2bcaa":["function () ","plotlyVisDat"]},"cur_data":"9a8713e2bcaa","attrs":{"9a8713e2bcaa":{"x":{},"y":{},"z":{},"marker":{"color":{},"size":4},"mode":"markers","alpha_stroke":1,"sizes":[10,100],"spans":[1,20],"type":"scatter3d"}},"layout":{"margin":{"b":40,"l":60,"t":25,"r":10},"scene":{"xaxis":{"title":"logfreq"},"yaxis":{"title":"semdist"},"zaxis":{"title":"mean"}},"hovermode":"closest","showlegend":false},"source":"A","config":{"modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"data":[{"x":[1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,1.6094379124341003,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.2012081939431014,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,2.7929784754521023,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.3847487569611037,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,3.9765190384701041,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,4.5682893199791055,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.1600596014881068,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,5.7518298829971073,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.3436001645061086,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511,6.93537044601511],"y":[-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101,-8.7788379741014104,-6.3307945264412426,-3.8827510787810748,-1.434707631120907,1.0133358165392607,3.4613792641994294,5.9094227118595963,8.3574661595197632,10.805509607179932,13.253553054840101],"z":[0.16866518321657353,0.15968819437303167,0.1515130505280857,0.14412555053870535,0.1374980868875201,0.13159364324854944,0.12636935719646761,0.12177940617242893,0.1177771647636696,0.11431669914358955,0.17445684174187531,0.17600566156963643,0.17789193793103628,0.18012350181195591,0.18270578134895529,0.18564146930289624,0.18893018312968676,0.19256814338466818,0.19654790582916179,0.20085818831708807,0.18074769690678216,0.19384393607193023,0.2078879069686049,0.22289687516753734,0.23887385977751069,0.25580483006059207,0.27365633474258338,0.29237391920286698,0.31188167194295435,0.33208315125467619,0.18755708882433933,0.21325453172596645,0.24160165350135754,0.2725721380947157,0.30604327216740718,0.34178399649544011,0.37945173468273358,0.41860073408170834,0.45870277857743402,0.49917853546933227,0.19490010619075238,0.23426129794605502,0.27898754041073948,0.3287321822095039,0.38273388507381179,0.4398192468993441,0.49848551080821701,0.55705772385485564,0.6138864470473524,0.66753574677971439,0.20278626537011613,0.25685294536585535,0.31981815246162532,0.39030501359953634,0.465752712000848,0.54270875532545915,0.61745155664342577,0.68671377737133465,0.74821440893001734,0.80083798933284678,0.21121814903530578,0.28097633464307981,0.36366249370527781,0.45556841664086933,0.55058164825823652,0.6417207670645928,0.72316814173004407,0.79160039952821248,0.84628401064219927,0.88832451333240026,0.22019012362962637,0.30653162422119212,0.40988671839780433,0.52230864986945402,0.63232446956743993,0.72947179937220097,0.80800103587177519,0.8672739144791014,0.90986459422196364,0.93946577648425922,0.22968728697213997,0.33337041297518066,0.45768311502331982,0.58811461924874819,0.70681581562357676,0.80188454836858669,0.87089894571877846,0.9177482994889723,0.94824325266000775,0.9676135272526295,0.23968480984478932,0.36129777653253431,0.50612672691306149,0.65072744670531146,0.77138238504933343,0.85830756563428723,0.91498115735074326,0.9498039348510503,0.97053496122269278,0.98269701081182581],"marker":{"color":[0.16866518321657353,0.15968819437303167,0.1515130505280857,0.14412555053870535,0.1374980868875201,0.13159364324854944,0.12636935719646761,0.12177940617242893,0.1177771647636696,0.11431669914358955,0.17445684174187531,0.17600566156963643,0.17789193793103628,0.18012350181195591,0.18270578134895529,0.18564146930289624,0.18893018312968676,0.19256814338466818,0.19654790582916179,0.20085818831708807,0.18074769690678216,0.19384393607193023,0.2078879069686049,0.22289687516753734,0.23887385977751069,0.25580483006059207,0.27365633474258338,0.29237391920286698,0.31188167194295435,0.33208315125467619,0.18755708882433933,0.21325453172596645,0.24160165350135754,0.2725721380947157,0.30604327216740718,0.34178399649544011,0.37945173468273358,0.41860073408170834,0.45870277857743402,0.49917853546933227,0.19490010619075238,0.23426129794605502,0.27898754041073948,0.3287321822095039,0.38273388507381179,0.4398192468993441,0.49848551080821701,0.55705772385485564,0.6138864470473524,0.66753574677971439,0.20278626537011613,0.25685294536585535,0.31981815246162532,0.39030501359953634,0.465752712000848,0.54270875532545915,0.61745155664342577,0.68671377737133465,0.74821440893001734,0.80083798933284678,0.21121814903530578,0.28097633464307981,0.36366249370527781,0.45556841664086933,0.55058164825823652,0.6417207670645928,0.72316814173004407,0.79160039952821248,0.84628401064219927,0.88832451333240026,0.22019012362962637,0.30653162422119212,0.40988671839780433,0.52230864986945402,0.63232446956743993,0.72947179937220097,0.80800103587177519,0.8672739144791014,0.90986459422196364,0.93946577648425922,0.22968728697213997,0.33337041297518066,0.45768311502331982,0.58811461924874819,0.70681581562357676,0.80188454836858669,0.87089894571877846,0.9177482994889723,0.94824325266000775,0.9676135272526295,0.23968480984478932,0.36129777653253431,0.50612672691306149,0.65072744670531146,0.77138238504933343,0.85830756563428723,0.91498115735074326,0.9498039348510503,0.97053496122269278,0.98269701081182581],"size":4,"line":{"color":"rgba(31,119,180,1)"}},"mode":"markers","type":"scatter3d","error_y":{"color":"rgba(31,119,180,1)"},"error_x":{"color":"rgba(31,119,180,1)"},"line":{"color":"rgba(31,119,180,1)"},"frame":null}],"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <p>We plotted log-frequency and semantic distance on the <em>x</em> and <em>y</em>-axes (the horizontal axes) and the mean of the expected values on the <em>z</em>-axis (the vertical axis). The points are also coloured based on the value of the mean of the expected values. When both log-frequency and semantic distance are low, the expected value of the probability of a scalar inference is low, while when both log-frequency and semantic distance are high the expected value of the probability of a scalar inference is high. This is what we saw in the conditional plots above. However, those plots just showed a “slice” of the 3D plot above, either taken at representative log-frequency values or at representative semantic distance values.</p>
@@ -1522,36 +1527,36 @@ Table&nbsp;38.1: Regression coefficients of a Bayesian model of the probability 
 <div class="cell" data-layout-align="center">
 <ol type="a">
 <li><p>What does an interaction between two numeric predictors allow a regression model to estimate?</p>
-<div id="radio_HMZMEGVAQS" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_HMZMEGVAQS" value=""> <span>It allows the intercept to vary across observations.</span></label><label><input type="radio" autocomplete="off" name="radio_HMZMEGVAQS" value="answer"> <span>It allows the effect of one numeric predictor to vary depending on the value of another numeric predictor.</span></label><label><input type="radio" autocomplete="off" name="radio_HMZMEGVAQS" value=""> <span>It converts both numeric predictors into categorical predictors.</span></label>
+<div id="radio_YNJZNXUGFR" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_YNJZNXUGFR" value=""> <span>It allows the intercept to vary across observations.</span></label><label><input type="radio" autocomplete="off" name="radio_YNJZNXUGFR" value="answer"> <span>It allows the effect of one numeric predictor to vary depending on the value of another numeric predictor.</span></label><label><input type="radio" autocomplete="off" name="radio_YNJZNXUGFR" value=""> <span>It converts both numeric predictors into categorical predictors.</span></label>
 </div></li>
 <li><p>In a model with an interaction between log-frequency and semantic distance, what does the main coefficient for semantic distance represent?</p>
-<div id="radio_AEQABMXFIL" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_AEQABMXFIL" value=""> <span>The effect of semantic distance averaged across all values of log-frequency.</span></label><label><input type="radio" autocomplete="off" name="radio_AEQABMXFIL" value="answer"> <span>The effect of semantic distance when log-frequency is 0.</span></label><label><input type="radio" autocomplete="off" name="radio_AEQABMXFIL" value=""> <span>The effect of log-frequency when semantic distance is 0.</span></label>
+<div id="radio_PGSWZLEIJE" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_PGSWZLEIJE" value=""> <span>The effect of semantic distance averaged across all values of log-frequency.</span></label><label><input type="radio" autocomplete="off" name="radio_PGSWZLEIJE" value="answer"> <span>The effect of semantic distance when log-frequency is 0.</span></label><label><input type="radio" autocomplete="off" name="radio_PGSWZLEIJE" value=""> <span>The effect of log-frequency when semantic distance is 0.</span></label>
 </div></li>
 <li><p>A model predicts a linguistic outcome from speech rate, age, and their interaction. If <span class="math inline">\(\beta_1\)</span> is the coefficient for speech rate and <span class="math inline">\(\beta_3\)</span> is the interaction coefficient, what is the effect of speech rate when age is <span class="math inline">\(a\)</span>?</p>
-<div id="radio_XFXDBQPJCA" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_XFXDBQPJCA" value=""> <span><span class="math inline">\(\beta_1\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_XFXDBQPJCA" value=""> <span><span class="math inline">\(\beta_3 \cdot a\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_XFXDBQPJCA" value="answer"> <span><span class="math inline">\(\beta_1 + \beta_3 \cdot a\)</span></span></label>
+<div id="radio_BIJBXIYEPT" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_BIJBXIYEPT" value=""> <span><span class="math inline">\(\beta_1\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_BIJBXIYEPT" value=""> <span><span class="math inline">\(\beta_3 \cdot a\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_BIJBXIYEPT" value="answer"> <span><span class="math inline">\(\beta_1 + \beta_3 \cdot a\)</span></span></label>
 </div></li>
 <li><p>A model predicts vowel duration from speech rate, age, and their interaction. What does a positive interaction coefficient indicate about the effect of speech rate as age increases?</p>
-<div id="radio_ZKHDVJWTSS" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_ZKHDVJWTSS" value=""> <span>The effect of speech rate becomes more negative as age increases.</span></label><label><input type="radio" autocomplete="off" name="radio_ZKHDVJWTSS" value="answer"> <span>The effect of speech rate becomes more positive as age increases.</span></label><label><input type="radio" autocomplete="off" name="radio_ZKHDVJWTSS" value=""> <span>The effect of speech rate remains constant as age increases.</span></label>
+<div id="radio_ZJNVNEUEGO" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_ZJNVNEUEGO" value=""> <span>The effect of speech rate becomes more negative as age increases.</span></label><label><input type="radio" autocomplete="off" name="radio_ZJNVNEUEGO" value="answer"> <span>The effect of speech rate becomes more positive as age increases.</span></label><label><input type="radio" autocomplete="off" name="radio_ZJNVNEUEGO" value=""> <span>The effect of speech rate remains constant as age increases.</span></label>
 </div></li>
 <li><p>In a model <span class="math inline">\(y = \beta_0 + \beta_1x + \beta_2z + \beta_3xz\)</span>, at what value of <span class="math inline">\(x\)</span> is the conditional effect of <span class="math inline">\(z\)</span> equal to 0?</p>
-<div id="radio_MCOXXTRLMD" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_MCOXXTRLMD" value=""> <span><span class="math inline">\(-\beta_1 / \beta_3\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_MCOXXTRLMD" value="answer"> <span><span class="math inline">\(-\beta_2 / \beta_3\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_MCOXXTRLMD" value=""> <span><span class="math inline">\(\beta_2 + \beta_3\)</span></span></label>
+<div id="radio_ZVZXVCJBTB" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_ZVZXVCJBTB" value=""> <span><span class="math inline">\(-\beta_1 / \beta_3\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_ZVZXVCJBTB" value="answer"> <span><span class="math inline">\(-\beta_2 / \beta_3\)</span></span></label><label><input type="radio" autocomplete="off" name="radio_ZVZXVCJBTB" value=""> <span><span class="math inline">\(\beta_2 + \beta_3\)</span></span></label>
 </div></li>
 <li><p>What does a one-unit increase in a log-transformed frequency predictor correspond to on the original frequency scale?</p>
-<div id="radio_TFPACPOIQK" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_TFPACPOIQK" value=""> <span>The same increase on the original frequency scale regardless of the starting value.</span></label><label><input type="radio" autocomplete="off" name="radio_TFPACPOIQK" value=""> <span>A decrease on the original frequency scale.</span></label><label><input type="radio" autocomplete="off" name="radio_TFPACPOIQK" value="answer"> <span>Different absolute increases on the original frequency scale depending on the starting value.</span></label>
+<div id="radio_GRPSJEFIRF" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_GRPSJEFIRF" value=""> <span>The same increase on the original frequency scale regardless of the starting value.</span></label><label><input type="radio" autocomplete="off" name="radio_GRPSJEFIRF" value=""> <span>A decrease on the original frequency scale.</span></label><label><input type="radio" autocomplete="off" name="radio_GRPSJEFIRF" value="answer"> <span>Different absolute increases on the original frequency scale depending on the starting value.</span></label>
 </div></li>
 <li><p>A model predicts vowel formant frequency from speech rate, f0, and their interaction. What does the main coefficient for speech rate represent?</p>
-<div id="radio_FZMIWTLMKY" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_FZMIWTLMKY" value=""> <span>The effect of speech rate when f0 is at its maximum.</span></label><label><input type="radio" autocomplete="off" name="radio_FZMIWTLMKY" value=""> <span>The average effect of speech rate across all values of f0</span></label><label><input type="radio" autocomplete="off" name="radio_FZMIWTLMKY" value="answer"> <span>The effect of speech rate when f0 is 0.</span></label>
+<div id="radio_OIXXLEMITW" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_OIXXLEMITW" value=""> <span>The effect of speech rate when f0 is at its maximum.</span></label><label><input type="radio" autocomplete="off" name="radio_OIXXLEMITW" value=""> <span>The average effect of speech rate across all values of f0</span></label><label><input type="radio" autocomplete="off" name="radio_OIXXLEMITW" value="answer"> <span>The effect of speech rate when f0 is 0.</span></label>
 </div></li>
 <li><p>What can happen to a predictor’s conditional effect when a numeric-numeric interaction is present?</p>
-<div id="radio_ZLYBQPCHVP" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_ZLYBQPCHVP" value=""> <span>The effect of one predictor must have the same sign at every value of the other predictor.</span></label><label><input type="radio" autocomplete="off" name="radio_ZLYBQPCHVP" value="answer"> <span>The effect of one predictor can change from negative to positive, or vice versa, as the other predictor changes.</span></label><label><input type="radio" autocomplete="off" name="radio_ZLYBQPCHVP" value=""> <span>Both predictors must have positive main effects.</span></label>
+<div id="radio_WFYXIYCIOB" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_WFYXIYCIOB" value=""> <span>The effect of one predictor must have the same sign at every value of the other predictor.</span></label><label><input type="radio" autocomplete="off" name="radio_WFYXIYCIOB" value="answer"> <span>The effect of one predictor can change from negative to positive, or vice versa, as the other predictor changes.</span></label><label><input type="radio" autocomplete="off" name="radio_WFYXIYCIOB" value=""> <span>Both predictors must have positive main effects.</span></label>
 </div>
 <p><strong>True or false?</strong></p></li>
 <li><p>With an interaction between two numeric predictors, the main coefficient for one predictor represents its effect when the other predictor is 0. <select class="webex-select"><option value="blank"></option><option value="answer">TRUE</option><option value="">FALSE</option></select></p></li>
@@ -1801,15 +1806,50 @@ window.onload = function() {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -1884,11 +1924,30 @@ window.onload = function() {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1902,10 +1961,72 @@ window.onload = function() {
             if (link.getAttribute("rel") === null) {
               link.setAttribute("rel", "noopener");
             }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
             // default icon
             link.classList.add("external");
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1919,6 +2040,7 @@ window.onload = function() {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -2081,44 +2203,54 @@ window.onload = function() {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2217,7 +2349,10 @@ window.onload = function() {
     }
   });
   </script>
-<nav class="page-navigation">
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
   <div class="nav-page nav-page-previous">
       <a href="./ch-regression-cat-num.html" class="pagination-link" aria-label="Interactions in regression: one categorical and one numeric predictor">
         <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">37</span>&nbsp; <span class="chapter-title">Interactions in regression: one categorical and one numeric predictor</span></span>

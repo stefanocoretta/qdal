@@ -1,4 +1,4 @@
-# Multilevel models II
+# More than one varying intercept
 
 The multilevel (aka mixed-effects) regression models of the previous chapters included participant as a varying (aka random) intercept.
 However, multilevel models are not constrained to a single grouping variable.
@@ -14,7 +14,7 @@ The sentences followed the structure in @tbl-agree.
 
 ::: {#tbl-agree}
 |   | singular (match) | plural (mismatch) |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | with cue | The apprentice of the [chef]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **works** diligently and WAS/WERE recruited by a top restaurant |
 | no cue | The apprentice of the [chef]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant | The apprentice of the [chefs]{.underline} **worked** diligently and WAS/WERE recruited by a top restaurant |
 
@@ -303,13 +303,46 @@ summarise_draws(
   mutate(across(where(is.numeric), ~round(.x, 2)))
 ```
 
+- `sd_i_Intercept` is $\tau_{0,j}$, i.e. the SD of the distribution of the participant-specific adjustments to the intercept.
+  The 80% CrI of this is \[1.09, 1.41\].
+
+- `sd_Item__Intercept` is $\tau_{0,k}$, i.e. the SD of the distribution of the item-specific adjustments to the intercept.
+  The 80% CrI of this is \[0.43, 0.65\].
+
+These results suggest greater variability between participants than between items, which is in line with what we have seen in @fig-accuracy-part-item.
+@fig-taus plots the posterior draws of $\tau_{0,j}$ and $\tau_{0,k}$.
+
 ```{r}
-#| label: acc-ml-r-draws-2
+#| label: fig-taus
+#| fig-cap: "Posterior draws of $\\tau_{0,j}$ and $\\tau_{0,k}$."
+#| warning: false
+#| code-fold: true
+
+sd_draws |>
+  pivot_longer(sd_i__Intercept:sd_Item__Intercept) |> 
+  ggplot(aes(value, name)) +
+  stat_halfeye() +
+  scale_y_discrete(labels = c(expression(tau["0,j"]), expression(tau["0,k"]))) +
+  labs(
+    x = "Log odds", y = NULL
+  )
+```
+
+## Plotting the posterior draws of the varying intercepts
+
+@fig-taus shows the posterior draws of the SDs of the distribution of participant-specific adjustments ($\tau_{0,j}$) and the item-specific adjustments ($\tau_{0,j}$), but the model also contains estimates of the adjustments themselves, i.e. $u_{0_j}$ for participants and $v_{0_j}$ for items, as we have seen in @sec-regression-multilevel.
+Let's extract the draws and calculate the expected values of those parameters from the model and plot them.
+From above, the expected values are calculated with $\beta_0 + u_{0_j}$ for each participant and $\beta_0 + v_{0_k}$ for each item.
+Since this is a Bernoulli model, the expected values are probabilities (of accuracy) and we obtain those by applying `plogis()` (the logistic function) to the log odds values.
+Let's calculate the participant-specific intercepts first.
+
+```{r}
+#| label: acc-ml-r-draws-part
 #| message: false
 
 library(tidybayes)
 
-acc_r_draws <- acc_ml |> 
+acc_part_draws <- acc_ml |> 
   spread_draws(b_Intercept, r_i[i,coef]) |> 
   mutate(
     b_u_0 = b_Intercept + r_i,
@@ -317,12 +350,17 @@ acc_r_draws <- acc_ml |>
   )
 ```
 
+@fig-acc-ml-bu0 shows the posterior draws of the expected values of accuracy for each participant in the data.
+While the overall intercept is about 88% accuracy, the figure shows us that there is quite a high degree of variability across participants: some have estimated accuracy well below 88%, as low as 20-50%.
+
 ```{r}
+#| label: fig-acc-ml-bu0
+#| fig-cap: ""
 #| fig-asp: 1.5
 
-mean_intercept <- mean(plogis(acc_r_draws$b_Intercept))
+mean_intercept <- mean(plogis(acc_part_draws$b_Intercept))
 
-acc_r_draws |> 
+acc_part_draws |> 
   ggplot(aes(plogis(b_u_0), reorder(i, plogis(b_u_0)))) +
   geom_vline(xintercept = mean_intercept) +
   stat_halfeye() +
@@ -331,22 +369,33 @@ acc_r_draws |>
   )
 ```
 
+We move onto the items now.
+
 ```{r}
+#| label: acc-ml-r-draws-3
+
 acc_item_draws <- acc_ml |> 
   spread_draws(b_Intercept, r_Item[Item,coef]) |> 
   mutate(
-    b_u_0 = b_Intercept + r_Item,
+    b_v_0 = b_Intercept + r_Item,
     Item = as.factor(Item)
   )
 ```
 
+@fig-acc-ml-bv0 shows the posterior draws of the expected values of the intercept of accuracy for each item in the data.
+All items except one have accuracy values above 70%.
+Item 17 stands out, with lower accuracy.
+Unfortunately the data shared by the authors of the study do not include information on the items themselves, so we can't speculate as to why this particular item shows lower accuracy.
+
 ```{r}
+#| label: fig-acc-ml-bv0
+#| fig-cap: ""
 #| fig-asp: 1.5
 
-mean_intercept <- mean(plogis(acc_r_draws$b_Intercept))
+mean_intercept <- mean(plogis(acc_item_draws$b_Intercept))
 
 acc_item_draws |> 
-  ggplot(aes(plogis(b_u_0), reorder(Item, plogis(b_u_0)))) +
+  ggplot(aes(plogis(b_v_0), reorder(Item, plogis(b_v_0)))) +
   geom_vline(xintercept = mean_intercept) +
   stat_halfeye() +
   labs(
