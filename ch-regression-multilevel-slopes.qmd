@@ -1,5 +1,20 @@
 # Multilevel models: varying slopes
 
+The previous chapters introduced multilevel models with varying intercepts.
+One or more grouping variables can be included in a regression model to account for variation in intercept between the members of the grouping variable.
+A common application of multilevel models is when the data contains multiple observations from different participants and/or stimuli.
+However, varying intercepts only account for variability in the intercept, not for variability in the other regression coefficients.
+In other words, the effect of predictors on the outcome is not allowed to vary between, for example, participants and stimuli.
+The model estimates overall effects only.
+The assumption that the effect of predictors is the same across participants or stimuli is usually too strong.
+In fact, it is reasonable to expect that different participants and stimuli will behave differently.
+Varying slopes allow multilevel models to estimate adjustments to the effects of predictors.
+In this chapter we will revisit the model of reaction times from the MALD dataset and extend it by including not only a varying intercept but also varying slopes.
+
+## Different participants, different slopes
+
+Let's read the data and centre Levenshtein distance, like we did in @sec-centring.
+
 ```{r}
 #| label: setup
 #| message: false
@@ -21,6 +36,85 @@ mald_filt <- mald |>
   )
 
 ```
+
+@fig-rt-slopes shows a scatter plot of the relationship between centred Levenshtein distance and logged RTs from a sample of 9 participants.
+These are the same participants we sampled in @fig-mald-part.
+For each participant, the plot includes a regression line that shows the linear relationship between centred distance and logged RTs.
+In some participants, the slope of the regression line is greater than in others.
+In other words, the effect of Levenshtein distance on logged RTs is greater in some participants than in others.
+
+```{r}
+#| label: fig-rt-slopes
+#| fig-cap: "The relationship between Levenshtein distance and logged RTs differs in different participants."
+#| code-fold: true
+
+set.seed(335)
+parts <- sample(unique(mald_filt$Subject), 9)
+
+mald_filt |> 
+  filter(Subject %in% parts) |>
+  ggplot(aes(PhonLev_c, log(RT))) +
+  geom_point(alpha = 0.1) +
+  geom_smooth(aes(colour = Subject), method = "lm", alpha = 0.2) +
+  labs(
+    x = "Levenshtein distance (centred)", y = "RT (log)"
+  )
+
+```
+
+## Varying slopes and the covariance matrix
+
+The following is the mathematical formula of the varying-intercept model we fitted in @sec-centring.
+
+$$
+\begin{aligned}
+RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+\mu_{i} & = \beta_0 + u_{0_{j}} + \beta_1 \cdot (l_i - \bar{l})\\
+u_{0_j} & \sim Gaussian(0, \tau_0)
+\end{aligned}
+$$
+
+As you can see, the model includes the coefficient $\beta_1$, i.e. the change in RT for each unit increase of (centred) distance.
+The coefficient applies to all participants in the data and this model can't account for differences in this coefficient across participants.
+We can extend the model to allow for participant-specific adjustments to $\beta_1$.
+
+$$
+\begin{aligned}
+RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+\mu_{i} & = \beta_0 + u_{0_{j}} + (\beta_1 + u_{1_j}) \cdot (l_i - \bar{l})\\
+u_{0_j} & \sim Gaussian(0, \tau_0)\\
+u_{1_j} & \sim Gaussian(0, \tau_1)
+\end{aligned}
+$$
+
+However, the model above makes an additional assumption: that the participant-specific adjustments in the intercept and slope are independent of each other.
+This means that knowing whether a participant has a higher or lower intercept than the overall intercept $\beta_0$ tells us nothing about whether their slope is higher or lower than the overall slope $\beta_1$.
+There is no particular reason to expect this independence, however.
+For example, participants with higher baseline RTs might also tend to show a stronger effect of distance on RTs.
+Conversely, participants with higher baseline RTs might show a weaker effect of distance.
+We can therefore allow the varying intercepts and slopes to be correlated.
+To do so, rather than modelling the two participant-specific deviations separately like in the formula above, we model them jointly as coming from a multivariate Gaussian distribution.
+
+A multivariate distribution is a distribution of more than one variable.
+Since we want to model two coefficients jointly, we use a bivariate distribution, more specifically a bivariate Gaussian distribution (aka bivariate normal distribution).
+For simplicity, we will refer to this distribution with $MVN$, for *m*ulti*v*ariate *n*ormal.
+
+$$
+\begin{aligned}
+RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+\mu_{i} & = \beta_0 + u_{0_{j}} + (\beta_1 + u_{1_j}) \cdot (l_i - \bar{l})\\
+\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \mathcal{MVN} \left(\begin{pmatrix}0\\0\end{pmatrix},\begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}\right)
+\end{aligned}
+$$
+
+Here, the covariance matrix (also known as the variance-covariance matrix) describes the variability in the participant-specific intercepts and slopes, as well as the association between them.
+The diagonal elements, $\tau_0^2$ and $\tau_1^2$, represent the variances of the varying intercepts and slopes, respectively.
+The off-diagonal elements represent their covariance, which is determined by the correlation parameter $\rho$.
+
+A positive correlation indicates that participants with higher-than-average intercepts tend to have higher-than-average slopes, whereas a negative correlation indicates that participants with higher-than-average intercepts tend to have lower-than-average slopes.
+A correlation close to zero indicates little association between the two.
+
+We can fit a multilevel model that not only estimates participant-adjustments to the intercept, but also participant-adjustments to the coefficient.
 
 ```{r}
 #| label: rt-ml-c

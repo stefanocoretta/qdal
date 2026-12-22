@@ -1,7 +1,4 @@
----
-title: "ch-regression-centring"
-format: html
----
+## Predictor transformation: centring {#sec-centring}
 
 In @sec-regression-multilevel, we modelled reaction times (RTs) as a function of phoneme Levenshtein distance, including varying intercepts by participant.
 The model's intercept therefore represents the estimated logged RT when the Levenshtein distance is zero.
@@ -13,7 +10,8 @@ Consequently, the intercept of the model we fitted in the previous chapter corre
 We can resolve this by transforming the Levenshtein distance.
 A common transformation of numeric predictors is **centring**.
 To centre a predictor, we simply subtract the overall mean of the predictor from each value.
-The mean distance in the data is about 7. In the following code, we centre `PhonLev` in the new column `PhonLev_c`.
+The mean distance in the data is about 7.
+In the following code, we centre `PhonLev` in the new column `PhonLev_c`.
 
 ```{r}
 #| label: setup
@@ -48,7 +46,8 @@ round(mean(mald_filt$PhonLev_c))
 ```
 
 The `round()` function is included because, for technical computational reasons, the mean actually comes out as an *incredibly* small number near 0, rather than 0 precisely.
-But in practice we can consider this incredibly small number near 0 to be 0. If you want to know why it is not precisely 0, see [Floating Point Arithmetic](https://docs.python.org/3/tutorial/floatingpoint.html).
+But in practice we can consider this incredibly small number near 0 to be 0.
+If you want to know why it is not precisely 0, see [Floating Point Arithmetic](https://docs.python.org/3/tutorial/floatingpoint.html).
 
 Now let's plot both `PhonLev` and `PhonLev_c` to see how they compare.
 
