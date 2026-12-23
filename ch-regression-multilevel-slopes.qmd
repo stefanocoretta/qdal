@@ -129,10 +129,25 @@ Now, let's write the full model formula:
 $$
 \begin{aligned}
 RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
-\mu_{i} & = \beta_0 + u_{0_{j}} + (\beta_1 + u_{1_j}) \cdot (l_i - \bar{l})\\
+\mu_{i} & = \beta_0 + u_{0_{j}} \\
+& + (\beta_1 + u_{1_j}) \cdot (l_i - \bar{l})\\
 \begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \mathcal{MVN} \left(\begin{pmatrix}0\\0\end{pmatrix}, \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}\right)
 \end{aligned}
 $$
+
+To sum up, the model will estimate the following parameters:
+
+- $\beta_0$: the constant (or overall) intercept (mean RTs when centred Levenshtein distance is 0, i.e. at mean Levenshtein distance).
+
+- $\beta_1$: change in mean RTs for each unit increase of (centred) Levenshtein distance.
+
+- $\tau_0$: standard deviation of $u_{0_j}$, the participant-specific adjustments to the intercept $\beta_0$.
+
+- $\tau_1$: standard deviation of $u_{1_j}$, the participant-specific adjustments to the slope $\beta_1$.
+
+- $\rho$: the correlation between the participant-specific adjustments of the intercept and those of the slope.
+
+- $\sigma$: the residual standard deviation of RTs.
 
 We can fit a multilevel model that not only estimates participant-adjustments to the intercept, but also participant-adjustments to the coefficient.
 
