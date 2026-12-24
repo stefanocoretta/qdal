@@ -174,10 +174,62 @@ $$
 
 With this formula, we are saying that the varying parameters $u_{0_j}$ (participant intercept adjustments) and $u_{1_j}$ (participant slope adjustments) are distributed according to an multivariate Gaussian distribution with $\mu = \begin{pmatrix}0\\0\end{pmatrix}$ and correlation matrix $\boldsymbol{\Sigma} = \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}$.
 
-$$
-\begin{aligned}
-\end{aligned}
-$$
+```{r}
+#| label: fig-bivariate
+#| fig-cap: ""
+#| code-fold: true
+
+library(MASS)
+library(purrr)
+
+variances <- c(1, 2, 4)
+rhos <- c(-0.8, 0, 0.8)
+
+set.seed(123)
+
+samples <- expand.grid(
+  variance = variances,
+  rho = rhos
+) |>
+  pmap(function(variance, rho) {
+    
+    sigma <- matrix(
+      c(variance, rho * variance,
+        rho * variance, variance),
+      nrow = 2
+    )
+    
+    mvrnorm(
+      n = 500,
+      mu = c(0, 0),
+      Sigma = sigma
+    ) |>
+      as.data.frame() |>
+      mutate(
+        variance = variance,
+        rho = rho
+      )
+  }) |>
+  list_rbind()
+
+ggplot(samples, aes(x = V1, y = V2)) +
+  geom_point(alpha = 0.25, size = 0.8) +
+  facet_grid(
+    rho ~ variance,
+    labeller = labeller(
+      variance = function(x) paste("Variance =", x),
+      rho = function(x) paste("rho =", x)
+    )
+  ) +
+  coord_equal() +
+  labs(
+    title = "Samples from bivariate Gaussian distributions",
+    subtitle = "Mean = (0, 0); n = 500 per panel",
+    x = expression(u[0][j]),
+    y = expression(u[1][j])
+  )
+
+```
 
 Now, let's write the full model formula:
 
