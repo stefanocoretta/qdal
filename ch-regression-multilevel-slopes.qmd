@@ -62,7 +62,7 @@ mald_filt |>
 
 ```
 
-## Varying slopes and the covariance matrix
+## Varying slopes
 
 The following is the mathematical formula of the varying-intercept model we fitted in @sec-centring.
 
@@ -95,35 +95,90 @@ Conversely, participants with higher baseline RTs might show a weaker effect of 
 We can therefore allow the varying intercepts and slopes to be correlated.
 To do so, rather than modelling the two participant-specific adjustments separately like in the formula above, we model them jointly as coming from a multivariate Gaussian distribution.
 
+## Multivariate Gaussian distribution
+
 A multivariate distribution is a distribution of more than one variable.
-Since we want to model two coefficients jointly, we use a bivariate distribution, more specifically a bivariate Gaussian distribution (aka bivariate normal distribution).
-For simplicity, we will refer to this distribution with $MVN$, for *m*ulti*v*ariate *n*ormal.
-An MVN has two parameters: the mean $\mu$, and the covariance matrix $\Sigma$ (the capital version of the Greek sigma $\sigma$).
-Since the MVN we are working with here is a bivariate distribution, the mean is actually a matrix of two numbers, $\begin{pmatrix}0\\0\end{pmatrix}$, rather than just one number.
-We can write the following:
+A multivariate Gaussian distribution is a Gaussian distribution of more than one variable.
+Since we want to model two coefficients $u_{0_j}$ and $u_{1_j}$ jointly, we need a bivariate Gaussian distribution (aka bivariate normal distribution).
+For simplicity, we will refer to this distribution with $\operatorname{MVGaussian}$, for MultiVariate Gaussian.
+An $\operatorname{MVGaussian}$ has two parameters: the mean $\boldsymbol{\mu}$, and the covariance matrix $\boldsymbol{\Sigma}$ (the capital version of the Greek sigma $\sigma$).
+The mean and covariance matrix are the multivariate extensions of the mean and variance of a univariate Gaussian distribution.
+In the univariate case, the mean is a single number that describes the centre of the distribution, while the variance describes how spread out the distribution is.
+In the multivariate case, the mean becomes a vector, and the variance becomes a covariance matrix.
+We write vectors and matrices in bold.
 
 $$
 \begin{aligned}
-\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \mathcal{MVN} \left(\mu = \begin{pmatrix}0\\0\end{pmatrix}, \Sigma\right)\\
+\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \operatorname{MVGaussian}(\boldsymbol{\mu}, \boldsymbol{\Sigma})\\
 \end{aligned}
 $$
 
-With this formula, we are saying that the varying parameters $u_{0_j}$ (participant intercept adjustments) and $u_{1_j}$ (participant slope adjustments) are distributed according to an MVN with $\mu = \begin{pmatrix}0\\0\end{pmatrix}$ and correlation matrix $\Sigma$.
-As above, we have set the mean for both parameters to 0. The model estimates the covariance matrix $\Sigma$.
-This is what the covariance matrix looks like:
+A vector is simply an ordered collection of numbers.
+In our bivariate case, the mean vector contains the means of the two coefficients $u_{0_j}$ and $u_{1_j}$:
 
 $$
-\begin{aligned}
-\Sigma & = \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}
-\end{aligned}
+\boldsymbol{\mu} =
+\begin{pmatrix}
+\mu_0\\
+\mu_1
+\end{pmatrix}
 $$
 
-Here, the covariance matrix (also known as the variance-covariance matrix) describes the variability in the participant-specific intercepts $u_{0_j}$ and slopes $u_{1_j}$, as well as the association between them.
+With varying coefficients, we always set the means to 0, since these coefficients are deviations (or adjustments) from the overall coefficients.
+Thus, we write:
+
+$$
+\boldsymbol{\mu} =
+\begin{pmatrix}
+0\\
+0
+\end{pmatrix}
+$$
+
+A matrix is a rectangular arrangement of numbers, organised into rows and columns.
+In our bivariate case, the covariance matrix (also known as the variance-covariance matrix) $\boldsymbol{\Sigma}$ is a $2\times 2$ matrix:
+
+$$
+\boldsymbol{\Sigma} =
+\begin{pmatrix}
+\tau_0^2 & \tau_{01}\\
+\tau_{01} & \tau_1^2
+\end{pmatrix}
+$$
+
+The covariance matrix $\boldsymbol{\Sigma}$ describes the variability in the participant-specific intercepts $u_{0_j}$ and slopes $u_{1_j}$, as well as the association between them.
 The diagonal elements, $\tau_0^2$ and $\tau_1^2$, represent the variances of the varying intercepts and slopes, respectively (the variance is the square of the standard deviation, so $\tau_0$ and $\tau_1$ are the SDs of the varying intercepts and slopes).
-The off-diagonal elements represent their covariance, which is determined by the correlation parameter $\rho$ (Greek letter *rho* \[rəʊ\]), multiplied by the SDs $\tau_0$ and $\tau_1$.
+The off-diagonal elements, $\tau_{01}$, are their covariance, which describes how the two coefficients vary together.
+The covariance can also be written as the product of the two variances and the correlation $\rho$ (Greek letter *rho* \[rəʊ\]).
+
+$$
+\boldsymbol{\Sigma} =
+\begin{pmatrix}
+\tau_0^2 & \rho\tau_0\tau_1\\
+\rho\tau_{0}\tau_1 & \tau_1^2
+\end{pmatrix}
+$$
+
 A positive correlation $\rho$ indicates that participants with higher-than-average intercepts tend to have higher-than-average slopes, whereas a negative correlation indicates that participants with higher-than-average intercepts tend to have lower-than-average slopes.
 A correlation close to zero indicates little association between the two.
 We will come back to the correlation $\rho$ in the next chapter.
+A positive covariance indicates that they tend to increase and decrease together, whereas a negative covariance indicates that when one tends to increase, the other tends to decrease.
+
+Putting everything together, we write:
+
+$$
+\begin{aligned}
+\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \operatorname{MVGaussian} \left(\begin{pmatrix}0\\0\end{pmatrix}, \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}\right)\\
+\end{aligned}
+$$
+
+With this formula, we are saying that the varying parameters $u_{0_j}$ (participant intercept adjustments) and $u_{1_j}$ (participant slope adjustments) are distributed according to an multivariate Gaussian distribution with $\mu = \begin{pmatrix}0\\0\end{pmatrix}$ and correlation matrix $\boldsymbol{\Sigma} = \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}$.
+
+$$
+\begin{aligned}
+\end{aligned}
+$$
+
 Now, let's write the full model formula:
 
 $$
