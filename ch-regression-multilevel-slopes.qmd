@@ -62,8 +62,6 @@ mald_filt |>
 
 ```
 
-## Varying slopes
-
 The following is the mathematical formula of the varying-intercept model we fitted in @sec-centring.
 
 $$
@@ -97,7 +95,7 @@ To do so, rather than modelling the two participant-specific adjustments separat
 
 ## Multivariate Gaussian distribution
 
-A multivariate distribution is a distribution of more than one variable.
+A **multivariate distribution** is a distribution of more than one variable.
 A multivariate Gaussian distribution is a Gaussian distribution of more than one variable.
 Since we want to model two coefficients $u_{0_j}$ and $u_{1_j}$ jointly, we need a bivariate Gaussian distribution (aka bivariate normal distribution).
 For simplicity, we will refer to this distribution with $\operatorname{MVGaussian}$, for MultiVariate Gaussian.
@@ -159,10 +157,10 @@ $$
 \end{pmatrix}
 $$
 
+The correlation $\rho$ is a number between $-1$ and $+1$.
 A positive correlation $\rho$ indicates that participants with higher-than-average intercepts tend to have higher-than-average slopes, whereas a negative correlation indicates that participants with higher-than-average intercepts tend to have lower-than-average slopes.
 A correlation close to zero indicates little association between the two.
 We will come back to the correlation $\rho$ in the next chapter.
-A positive covariance indicates that they tend to increase and decrease together, whereas a negative covariance indicates that when one tends to increase, the other tends to decrease.
 
 Putting everything together, we write:
 
@@ -174,9 +172,19 @@ $$
 
 With this formula, we are saying that the varying parameters $u_{0_j}$ (participant intercept adjustments) and $u_{1_j}$ (participant slope adjustments) are distributed according to an multivariate Gaussian distribution with $\mu = \begin{pmatrix}0\\0\end{pmatrix}$ and correlation matrix $\boldsymbol{\Sigma} = \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}$.
 
+To understand what $\tau_0^2$, $\tau_1^2$, and $\rho$ capture, @fig-bivariate shows random samples (500 observations) from bivariate Gaussian distributions with the means of both variables set to 0 and different variances $\tau_0^2$, $\tau_1^2$, and correlations $\rho$.
+The figure has 9 panels arranged in a $3 \times 3$ grid.
+The samples are taken from bivariate Gaussian distributions where $\tau_0^2 = \tau_1^2$.
+From left to right, the variance increases from 1, to 2 to 4. From top to bottom, $\rho$ increases from -0.8, to 0 to +0.8.
+The samples with lower variance are tighter around the means $(0, 0)$.
+With increasing variance, the samples become more spread.
+Looking at the correlation $\rho$, the top panels have a negative correlation (the higher $u_{0_j}$, the lower $u_{1_j}$).
+The central panels have a correlation of 0, meaning no association between $u_{0_j}$ and $u_{1_j}$: the samples form a round cloud.
+In the bottom panels, we can observe a positive correlation between $u_{0_j}$ and $u_{1_j}$ (the higher $u_{0_j}$, the higher $u_{1_j}$).
+
 ```{r}
 #| label: fig-bivariate
-#| fig-cap: ""
+#| fig-cap: "Random samples from bivariate Guassian distributions with mean (0, 0) and varying variances and correlations."
 #| code-fold: true
 
 library(MASS)
@@ -223,7 +231,6 @@ ggplot(samples, aes(x = V1, y = V2)) +
   ) +
   coord_equal() +
   labs(
-    title = "Samples from bivariate Gaussian distributions",
     subtitle = "Mean = (0, 0); n = 500 per panel",
     x = expression(u[0][j]),
     y = expression(u[1][j])
@@ -231,14 +238,17 @@ ggplot(samples, aes(x = V1, y = V2)) +
 
 ```
 
-Now, let's write the full model formula:
+## The model: varying intercepts and slopes
+
+After reviewing the theory of multivariate Gaussian distributions, variances and correlations, we can go back to modelling our RT data.
+Let's write the full model formula:
 
 $$
 \begin{aligned}
-RT_{i} & \sim LogNormal(\mu_{i}, \sigma)\\
+RT_{i} & \sim \operatorname{LogNormal}(\mu_{i}, \sigma)\\
 \mu_{i} & = \beta_0 + u_{0_{j}} \\
 & + (\beta_1 + u_{1_j}) \cdot (l_i - \bar{l})\\
-\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \mathcal{MVN} \left(\begin{pmatrix}0\\0\end{pmatrix}, \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}\right)
+\begin{pmatrix}u_{0j}\\u_{1j}\end{pmatrix}& \sim \operatorname{MVGaussian} \left(\begin{pmatrix}0\\0\end{pmatrix}, \begin{pmatrix}\tau_0^2 & \rho\tau_0\tau_1\\\rho\tau_0\tau_1 & \tau_1^2\end{pmatrix}\right)
 \end{aligned}
 $$
 
