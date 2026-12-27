@@ -296,6 +296,8 @@ summary(rt_ml_slope, prob = 0.8)
 ```
 
 ```{r}
+library(tidybayes)
+
 rt_subject_draws <- rt_ml_slope |> 
   spread_draws(b_PhonLev_c, r_Subject[Subject,coef]) |> 
   mutate(
