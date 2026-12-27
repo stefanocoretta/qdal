@@ -258,6 +258,10 @@ To sum up, the model will estimate the following parameters:
 
 - $\beta_1$: change in mean RTs for each unit increase of (centred) Levenshtein distance.
 
+- $u_{0_j}$: the participant-specific adjustments to the intercept $\beta_0$.
+
+- $u_{1_j}$ the participant-specific adjustments to the slope $\beta_1$.
+
 - $\tau_0$: standard deviation of $u_{0_j}$, the participant-specific adjustments to the intercept $\beta_0$.
 
 - $\tau_1$: standard deviation of $u_{1_j}$, the participant-specific adjustments to the slope $\beta_1$.
@@ -266,11 +270,16 @@ To sum up, the model will estimate the following parameters:
 
 - $\sigma$: the residual standard deviation of RTs.
 
-We can fit a multilevel model that not only estimates participant-adjustments to the intercept, but also participant-adjustments to the coefficient.
+Before moving on, make sure you understand what each of these parameters capture.
+To include varying slopes, we use the following syntax: `(1 + predictor | grouping)`, where `predictor` is the predictor you want varying slopes for and `grouping` is the grouping variable.
+As with the main model formula, `1 +` is optional, so we can write `(predictor | grouping)`.
+The varying intercept is implied.
+So for our model we need `(PhonLev_c | Subject)`: this term includes by-participant varying intercepts and slopes for (centred) Levenshtein distance.
 
 ```{r}
 #| label: rt-ml-c
 #| message: false
+#| warning: false
 
 library(brms)
 
@@ -282,6 +291,8 @@ rt_ml_slope <- brm(
   seed = 6726,
   file = "cache/ch-regression-multilevel-rt_ml_slope"
 )
+
+summary(rt_ml_slope, prob = 0.8)
 ```
 
 ```{r}
