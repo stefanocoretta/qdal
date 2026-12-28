@@ -295,6 +295,18 @@ rt_ml_slope <- brm(
 summary(rt_ml_slope, prob = 0.8)
 ```
 
+The `Multilevel Hyperparameters` section of the summary lists `Subject` as the grouping variable.
+In the respective table, we find three rows: `sd(Intercept)`, `sd(PhonLev_c)` and `cor(Intercept,PhonLev_c)`.
+
+- `sd(Intercept)` is $\tau_0$: this is the standard deviation of the participant-specific adjustments to the intercept.
+  The 80% CrI is \[0.1, 0.13\] log ms.
+
+- `sd(PhonLev_c)` is $\tau_1$: this is the standard deviation of the participant-specific adjustments to the effect of `PhonLev_c`.
+  The 80% CrI is \[0.00, 0.01\] log ms.
+
+- `cor(Intercept,PhonLev_c)` is $\rho$: this is the correlation between the participant-specific adjustments to the intercept and to the effect of `PhonLev_c`.
+  The 80% CrI is \[-0.87, +0.09\].
+
 ```{r}
 library(tidybayes)
 
@@ -318,4 +330,22 @@ rt_subject_draws |>
   labs(
     x = "", y = "Participants"
   )
+```
+
+```{r}
+pred_grid <- expand_grid(
+  PhonLev_c = seq(min(mald_filt$PhonLev_c), max(mald_filt$PhonLev_c), by = 0.5),
+  Subject = c("190091", "190242", "190187")
+)
+
+rt_part_epred <- linpred_draws(rt_ml_slope, pred_grid)
+```
+
+```{r}
+rt_part_epred |> 
+  summarise(
+    mean = mean(.linpred)
+  ) |> 
+  ggplot(aes(PhonLev_c, mean, group = Subject)) +
+  geom_line()
 ```
