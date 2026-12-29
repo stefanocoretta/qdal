@@ -277,7 +277,7 @@ The varying intercept is implied.
 So for our model we need `(PhonLev_c | Subject)`: this term includes by-participant varying intercepts and slopes for (centred) Levenshtein distance.
 
 ```{r}
-#| label: rt-ml-c
+#| label: rt-ml-slope
 #| message: false
 #| warning: false
 
@@ -307,22 +307,66 @@ In the respective table, we find three rows: `sd(Intercept)`, `sd(PhonLev_c)` an
 - `cor(Intercept,PhonLev_c)` is $\rho$: this is the correlation between the participant-specific adjustments to the intercept and to the effect of `PhonLev_c`.
   The 80% CrI is \[-0.87, +0.09\].
 
+Let's focus on $u_{1_j}$, the participant-specific adjustments to the slope $\beta_1$, i.e. the effect of Levenshtein distance on log RTs.
+The model includes posterior draws of $u_{1_j}$ for each participant.
+We can check the names with `variables()`.
+
 ```{r}
+#| label: rt-ml-slope-vars
+
+variables(rt_ml_slope)
+```
+
+The variables named `r_Subject[...,PhonLev_c]` are the posterior draws of $u_{1_j}$, where `...` is the participant ID.
+Note that the posterior draws of $u_{0_j}$ are those named `r_Subject[...,Intercept]`.
+We can extract all the posterior draws of $u_{1_j}$ with `spread_draws()` from tidybayes.
+Inspect the `rt_subject_draws` object after creating it.
+
+```{r}
+#| label: rt-part-draws
+
 library(tidybayes)
 
-rt_subject_draws <- rt_ml_slope |> 
+rt_part_draws <- rt_ml_slope |> 
   spread_draws(b_PhonLev_c, r_Subject[Subject,coef]) |> 
   mutate(
     Subject = as.factor(Subject)
   )
 ```
 
+The `rt_subject_draws` object contains the posterior draws of the participant-specific adjustments to the intercept and to `PhonLev_c`.
+@fig-rt-u1-draws shows the density of the posterior draws of each participant adjustment to the effect of Levenshtein distance, sorted by their means.
+
 ```{r}
+#| label: fig-rt-u1-draws
+#| fig-cap: "Posterior draws of participant-specific adjustments to the effect of Levenshtein distance."
 #| fig-asp: 1.5
 
-mean_b <- mean(rt_subject_draws$b_PhonLev_c)
+mean_b <- mean(rt_part_draws$b_PhonLev_c)
 
-rt_subject_draws |> 
+rt_part_draws |> 
+  filter(coef == "PhonLev_c") |> 
+  ggplot(aes(r_Subject, reorder(Subject, r_Subject))) +
+  # geom_vline(xintercept = mean_b) +
+  stat_halfeye() +
+  labs(
+    x = "", y = "Participants"
+  )
+```
+
+@fig-rt-b1u1-draws shows the posterior draws of $\beta_1 + u_{1_j}$, i.e. the estimated participant-specific effects of Levenshtein distance.
+The vertical line marks the mean of $\beta_1$.
+The posterior draws are quite tightly concentrated around the mean of $\beta_1$, which is about 0.037.
+There is quite a certain degree of uncertainty in each participant's effect, however, and the 95% CrIs of the draws cover a range approximately from 0.01 to 0.08.
+
+```{r}
+#| label: fig-rt-b1u1-draws
+#| fig-cap: "Posterior draws of participant-specific effects of Levenshtein distance."
+#| fig-asp: 1.5
+
+mean_b <- mean(rt_part_draws$b_PhonLev_c)
+
+rt_part_draws |> 
   filter(coef == "PhonLev_c") |> 
   ggplot(aes(b_PhonLev_c + r_Subject, reorder(Subject, b_PhonLev_c + r_Subject))) +
   geom_vline(xintercept = mean_b) +
@@ -344,8 +388,15 @@ rt_part_epred <- linpred_draws(rt_ml_slope, pred_grid)
 ```{r}
 rt_part_epred |> 
   summarise(
-    mean = mean(.linpred)
+    mean = mean(.linpred),
+    lo = quantile(.linpred, probs = 0.1),
+    hi = quantile(.linpred, probs = 0.9)
   ) |> 
   ggplot(aes(PhonLev_c, mean, group = Subject)) +
-  geom_line()
+  geom_ribbon(aes(ymin = lo, ymax = hi, fill = Subject), alpha = 0.5) +
+  geom_line(aes(colour = Subject)) +
+  labs(
+    x = "Levensthein distance (centred)",
+    y = "RT (log ms)"
+  )
 ```
