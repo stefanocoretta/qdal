@@ -354,7 +354,24 @@ rt_part_draws |>
   )
 ```
 
-@fig-rt-b1u1-draws shows the posterior draws of $\beta_1 + u_{1_j}$, i.e. the estimated participant-specific effects of Levenshtein distance.
+The draws are, unsurprisingly, centred around zero (recall that these are adjustments to $\beta_1$).
+Most draws are within the range -0.02 and +0.02.
+Let's calculate the 80% CrI for the two participants with the largest negative and positive adjustments.
+
+```{r}
+#| label: u1-cris
+
+rt_part_draws |> 
+  filter(coef == "PhonLev_c", Subject %in% c("190187", "190091")) |> 
+  summarise(
+    lo = quantile(r_Subject, probs = 0.1) |> round(2),
+    hi = quantile(r_Subject, probs = 0.9) |> round(2)
+  )
+```
+
+The 80% CrI of the participant-specific adjustments to the effect of Levenshtein distance are \[-0.02, 0\] and \[0, 0.02\] for the participants with the greatest negative and greatest positive adjustments, respectively.
+We can calculate and plot the participant-specific effects, rather than simply the adjustments, by summing the draws $\beta_1 + u_{1_j}$.
+@fig-rt-b1u1-draws shows the calculated posterior draws for each subject, sorted by their means.
 The vertical line marks the mean of $\beta_1$.
 The posterior draws are quite tightly concentrated around the mean of $\beta_1$, which is about 0.037.
 There is quite a certain degree of uncertainty in each participant's effect, however, and the 95% CrIs of the draws cover a range approximately from 0.01 to 0.08.
@@ -377,6 +394,28 @@ rt_part_draws |>
 ```
 
 ```{r}
+#| label: b1u1-cris
+
+rt_part_draws |> 
+  filter(coef == "PhonLev_c", Subject %in% c("190187", "190091")) |> 
+  summarise(
+    lo = quantile(b_PhonLev_c + r_Subject, probs = 0.1) |> round(2),
+    hi = quantile(b_PhonLev_c + r_Subject, probs = 0.9) |> round(2),
+    lo_r = quantile(exp(b_PhonLev_c + r_Subject), probs = 0.1) |> round(2),
+    hi_r = quantile(exp(b_PhonLev_c + r_Subject), probs = 0.9) |> round(2), 
+  )
+```
+
+The 80% CrI of the participant-specific effects for the participants with the smallest and largest estimated effect are \[0.02, 0.04\] and \[0.04, 0.06\], respectively.
+These CrIs give us an idea of the range of variation in the effect of Levenshtein distance we might observe.
+Note that the type of quantities and plots we have looked at so far are just for illustration.
+In practice, there isn't a single recipe and you should use the research question or hypothesis of interest to guide you while working with the draws.
+To illustrate another possibility, we can plot the draws of the linear predictor for three participants.
+Let's pick the participants with the smallest and greatest effects and a participant with an average effect.
+
+```{r}
+#| label: rt-part-epred
+
 pred_grid <- expand_grid(
   PhonLev_c = seq(min(mald_filt$PhonLev_c), max(mald_filt$PhonLev_c), by = 0.5),
   Subject = c("190091", "190242", "190187")
