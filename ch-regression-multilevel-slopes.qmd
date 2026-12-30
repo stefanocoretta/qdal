@@ -370,6 +370,9 @@ rt_part_draws |>
 ```
 
 The 80% CrI of the participant-specific adjustments to the effect of Levenshtein distance are \[-0.02, 0\] and \[0, 0.02\] for the participants with the greatest negative and greatest positive adjustments, respectively.
+
+## Participant-specific effect of distance
+
 We can calculate and plot the participant-specific effects, rather than simply the adjustments, by summing the draws $\beta_1 + u_{1_j}$.
 @fig-rt-b1u1-draws shows the calculated posterior draws for each subject, sorted by their means.
 The vertical line marks the mean of $\beta_1$.
@@ -380,6 +383,7 @@ There is quite a certain degree of uncertainty in each participant's effect, how
 #| label: fig-rt-b1u1-draws
 #| fig-cap: "Posterior draws of participant-specific effects of Levenshtein distance."
 #| fig-asp: 1.5
+#| code-fold: true
 
 mean_b <- mean(rt_part_draws$b_PhonLev_c)
 
@@ -412,6 +416,8 @@ Note that the type of quantities and plots we have looked at so far are just for
 In practice, there isn't a single recipe and you should use the research question or hypothesis of interest to guide you while working with the draws.
 To illustrate another possibility, we can plot the draws of the linear predictor for three participants.
 Let's pick the participants with the smallest and greatest effects and a participant with an average effect.
+We will use `expand_grid()` and `linpred_draws()`.
+Inspect the `rt_part_linpred` object after creating it.
 
 ```{r}
 #| label: rt-part-epred
@@ -421,11 +427,20 @@ pred_grid <- expand_grid(
   Subject = c("190091", "190242", "190187")
 )
 
-rt_part_epred <- linpred_draws(rt_ml_slope, pred_grid)
+rt_part_linpred <- linpred_draws(rt_ml_slope, pred_grid)
 ```
 
+@fig-rt-part-linpred shows the mean log RT and 80% CrI based on the calculated posterior draws for the three selected participants.
+First we can notice that one participant has lower log RTs in general, while the other two have generally higher log RTs.
+Crucially, the slopes vary between participants: one is steeper than the others.
+However, there is a good degree of uncertainty, as demonstrated by the 80% CrI.
+
 ```{r}
-rt_part_epred |> 
+#| label: fig-rt-part-linpred
+#| fig-cap: "Mean and 80% CrI of the posterior draws of the linear predictor of three participants, as a function of Levenshtein distance."
+#| code-fold: true
+
+rt_part_linpred |> 
   summarise(
     mean = mean(.linpred),
     lo = quantile(.linpred, probs = 0.1),
@@ -436,6 +451,7 @@ rt_part_epred |>
   geom_line(aes(colour = Subject)) +
   labs(
     x = "Levensthein distance (centred)",
-    y = "RT (log ms)"
+    y = "RT (log ms)",
+    fill = "Participant", colour = "Participant"
   )
 ```

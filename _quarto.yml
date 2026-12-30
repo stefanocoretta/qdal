@@ -83,6 +83,7 @@ book:
       - ch-regression-multilevel.qmd
       - ch-regression-centring.qmd
       - ch-regression-multilevel-multi.qmd
+      - ch-regression-multilevel-slopes.qmd
   - references.qmd
   appendices:
     - app-reg-cheat-sheet.qmd
